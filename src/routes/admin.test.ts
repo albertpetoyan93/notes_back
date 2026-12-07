@@ -226,9 +226,15 @@ beforeEach(() => {
   });
   m.traffic.report.mockResolvedValue({
     totals: { visitors: 120, pageviews: 300, signups: 3 },
-    daily: [],
+    daily: [{ day: "2026-11-01", visitors: 4, pageviews: 9, signups: 2 }],
+    previous: {
+      from: "2026-10-02",
+      to: "2026-10-31",
+      totals: { visitors: 100, pageviews: 250, signups: 9 },
+      daily: [{ day: "2026-10-02", visitors: 3, pageviews: 5, signups: 1 }],
+    },
     pages: [],
-    sources: [],
+    sources: [{ key: null, visitors: 50, pageviews: 70, signups: 4 }],
     countries: [],
     devices: [],
     browsers: [],
@@ -627,6 +633,10 @@ describe("marketing website traffic", () => {
     expect(res.body.totals).toEqual({ visitors: 120, pageviews: 300, signups: "<5" });
     expect(res.body.campaigns[0]).toEqual({ key: "ads-test-1", visitors: 80, signups: "<5" });
     expect(res.body.contents[0]).toEqual({ key: "a1-share", visitors: 30, signups: 12 });
+    expect(res.body.daily[0].signups).toBe("<5");
+    expect(res.body.sources[0]).toEqual({ key: null, visitors: 50, pageviews: 70, signups: "<5" });
+    expect(res.body.previous.totals).toEqual({ visitors: 100, pageviews: 250, signups: 9 });
+    expect(res.body.previous.daily[0].signups).toBe("<5");
   });
 
   it("refuses support and 400s a bad date", async () => {

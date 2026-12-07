@@ -1,3 +1,4 @@
+import { usernameFromEmail } from "@src/services/usernames";
 import User from "../models/User";
 import UserPasskey from "../models/UserPasskey";
 import CompanyService from "./CompanyService";
@@ -18,7 +19,8 @@ const RESET_MESSAGE =
   "If an account exists for that email, we sent a reset link.";
 
 interface RegisterData {
-  username: string;
+  /** Optional: made from the email when left out. */
+  username?: string;
   email: string;
   /** For end-to-end accounts, the sign-in key (as in e2e.password). */
   password: string;
@@ -46,16 +48,22 @@ class AuthService {
     // Stored trimmed and in lower case, and any letter case counts as taken:
     // "Bob@x.com" and "bob@x.com" are one inbox, so they must be one account.
     const email = String(data.email || "").trim().toLowerCase();
+    const chosen = String(data.username || "").trim();
     const existingUser =
-      (await User.findOne({ where: { username: data.username } })) || (await userByEmail(email));
+      (chosen ? await User.findOne({ where: { username: chosen } }) : null) || (await userByEmail(email));
 
     if (existingUser) {
       throw new Error("Username or email already exists");
     }
 
+    // The short sign-up form doesn't ask for a username: make one from the email.
+    const username =
+      chosen ||
+      (await usernameFromEmail(email, async (name) => Boolean(await User.findOne({ where: { username: name } }))));
+
     // Create new user (password will be hashed by the model hook)
     const user = await User.create({
-      username: data.username,
+      username,
       email,
       password: data.password,
       fullName: data.fullName,

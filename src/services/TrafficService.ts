@@ -127,11 +127,32 @@ export interface ConversionRow {
   signups: number;
 }
 
+/** A source row: visitors by their day's entry source, sign-ups by the source saved at sign-up. */
+export interface SourceRow extends TrafficRow {
+  signups: number;
+}
+
+export interface TrafficDay {
+  day: string;
+  visitors: number;
+  pageviews: number;
+  /** Accounts created that UTC day. */
+  signups: number;
+}
+
+export interface TrafficTotals {
+  visitors: number;
+  pageviews: number;
+  signups: number;
+}
+
 export interface TrafficReport {
-  totals: { visitors: number; pageviews: number; signups: number };
-  daily: { day: string; visitors: number; pageviews: number }[];
+  totals: TrafficTotals;
+  daily: TrafficDay[];
+  /** The same number of days just before `from`, for comparison. */
+  previous: { from: string; to: string; totals: TrafficTotals; daily: TrafficDay[] };
   pages: TrafficRow[];
-  sources: TrafficRow[];
+  sources: SourceRow[];
   countries: TrafficRow[];
   devices: TrafficRow[];
   browsers: TrafficRow[];
@@ -150,6 +171,46 @@ const GROUPS = {
 } as const;
 
 const num = (v: unknown) => Number(v) || 0;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The period of the same length that ends the day before `from` (UTC dates, inclusive). */
+export function previousRange(from: string, to: string): { from: string; to: string } {
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const days = Math.round((Date.parse(`${to}T00:00:00Z`) - start) / DAY_MS) + 1;
+  return { from: utcDate(new Date(start - days * DAY_MS)), to: utcDate(new Date(start - DAY_MS)) };
+}
+
+/** Totals from the daily rows. A visitor is counted once per day, so daily visitors add up. */
+export function sumDays(days: TrafficDay[]): TrafficTotals {
+  return days.reduce(
+    (t, d) => ({ visitors: t.visitors + d.visitors, pageviews: t.pageviews + d.pageviews, signups: t.signups + d.signups }),
+    { visitors: 0, pageviews: 0, signups: 0 }
+  );
+}
+
+/** Adds sign-ups per source to the visitor rows; sources with sign-ups but no visits are added. */
+export function mergeSourceSignups(
+  visits: TrafficRow[],
+  signups: { key: string | null; signups: number }[],
+  limit = 20
+): SourceRow[] {
+  const rows = new Map<string | null, SourceRow>();
+  for (const v of visits) rows.set(v.key, { ...v, signups: 0 });
+  for (const s of signups) {
+    const row = rows.get(s.key) ?? { key: s.key, visitors: 0, pageviews: 0, signups: 0 };
+    row.signups = s.signups;
+    rows.set(s.key, row);
+  }
+  return [...rows.values()]
+    .sort(
+      (a, b) =>
+        b.visitors - a.visitors ||
+        b.signups - a.signups ||
+        (a.key === null ? 1 : b.key === null ? -1 : a.key.localeCompare(b.key))
+    )
+    .slice(0, limit);
+}
 
 /** Joins visitor counts and sign-up counts by key; keys with neither are dropped. */
 export function mergeConversions(
@@ -278,20 +339,22 @@ class TrafficService {
     ).slice(0, 30);
   }
 
-  async report(from: string, to: string): Promise<TrafficReport> {
-    const [totals] = await this.select<{ visitors: string; pageviews: string }>(
-      `SELECT COUNT(DISTINCT ("day", "visitor"))::text AS visitors, COUNT(*)::text AS pageviews
-       FROM "page_views" WHERE "day" BETWEEN :from::date AND :to::date`,
+  /** Sign-ups by the source saved at sign-up (utm_source, else referring site); null when none was saved. */
+  private async sourceSignups(from: string, to: string) {
+    const rows = await this.select<{ key: string | null; signups: string }>(
+      `SELECT COALESCE(s."source", s."referrerDomain") AS key, COUNT(*)::text AS signups
+       FROM "users" u LEFT JOIN "signup_sources" s ON s."userId" = u.id
+       WHERE (u."createdAt" AT TIME ZONE 'UTC')::date BETWEEN :from::date AND :to::date
+       GROUP BY 1`,
       from,
       to
     );
-    const [signups] = await this.select<{ signups: string }>(
-      `SELECT COUNT(*)::text AS signups FROM "users"
-       WHERE ("createdAt" AT TIME ZONE 'UTC')::date BETWEEN :from::date AND :to::date`,
-      from,
-      to
-    );
-    const daily = await this.select<{ day: string; visitors: string; pageviews: string }>(
+    return rows.map((r) => ({ key: r.key, signups: num(r.signups) }));
+  }
+
+  /** Visitors, page views and sign-ups for every day in the period, zero-filled. */
+  private async daily(from: string, to: string): Promise<TrafficDay[]> {
+    const visits = await this.select<{ day: string; visitors: string; pageviews: string }>(
       `SELECT d::date::text AS day,
          COALESCE(COUNT(DISTINCT (v."day", v."visitor")) FILTER (WHERE v."id" IS NOT NULL), 0)::text AS visitors,
          COUNT(v."id")::text AS pageviews
@@ -301,11 +364,33 @@ class TrafficService {
       from,
       to
     );
+    const signups = await this.select<{ day: string; signups: string }>(
+      `SELECT ("createdAt" AT TIME ZONE 'UTC')::date::text AS day, COUNT(*)::text AS signups
+       FROM "users"
+       WHERE ("createdAt" AT TIME ZONE 'UTC')::date BETWEEN :from::date AND :to::date
+       GROUP BY 1`,
+      from,
+      to
+    );
+    const byDay = new Map(signups.map((s) => [s.day, num(s.signups)]));
+    return visits.map((d) => ({
+      day: d.day,
+      visitors: num(d.visitors),
+      pageviews: num(d.pageviews),
+      signups: byDay.get(d.day) ?? 0,
+    }));
+  }
+
+  async report(from: string, to: string): Promise<TrafficReport> {
+    const daily = await this.daily(from, to);
+    const prev = previousRange(from, to);
+    const prevDaily = await this.daily(prev.from, prev.to);
     return {
-      totals: { visitors: num(totals?.visitors), pageviews: num(totals?.pageviews), signups: num(signups?.signups) },
-      daily: daily.map((d) => ({ day: d.day, visitors: num(d.visitors), pageviews: num(d.pageviews) })),
+      totals: sumDays(daily),
+      daily,
+      previous: { ...prev, totals: sumDays(prevDaily), daily: prevDaily },
       pages: await this.breakdown(GROUPS.pages, from, to),
-      sources: await this.entrySources(from, to),
+      sources: mergeSourceSignups(await this.entrySources(from, to), await this.sourceSignups(from, to)),
       countries: await this.breakdown(GROUPS.countries, from, to),
       devices: await this.breakdown(GROUPS.devices, from, to),
       browsers: await this.breakdown(GROUPS.browsers, from, to),

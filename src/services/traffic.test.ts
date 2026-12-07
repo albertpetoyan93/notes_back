@@ -6,6 +6,9 @@ import {
   deviceOf,
   isBot,
   mergeConversions,
+  mergeSourceSignups,
+  previousRange,
+  sumDays,
   visitorHash,
 } from "./TrafficService";
 
@@ -128,5 +131,52 @@ describe("mergeConversions", () => {
       { key: "a1-share", visitors: 40, signups: 6 },
       { key: "bio", visitors: 0, signups: 2 },
     ]);
+  });
+});
+
+describe("previousRange", () => {
+  it("is the same number of days ending the day before", () => {
+    expect(previousRange("2026-11-01", "2026-11-30")).toEqual({ from: "2026-10-02", to: "2026-10-31" });
+    expect(previousRange("2026-12-07", "2026-12-07")).toEqual({ from: "2026-12-06", to: "2026-12-06" });
+    expect(previousRange("2026-03-01", "2026-03-07")).toEqual({ from: "2026-02-22", to: "2026-02-28" });
+  });
+});
+
+describe("sumDays", () => {
+  it("adds visitors, page views and sign-ups", () => {
+    expect(
+      sumDays([
+        { day: "2026-11-24", visitors: 5, pageviews: 9, signups: 1 },
+        { day: "2026-11-25", visitors: 8, pageviews: 20, signups: 0 },
+      ])
+    ).toEqual({ visitors: 13, pageviews: 29, signups: 1 });
+    expect(sumDays([])).toEqual({ visitors: 0, pageviews: 0, signups: 0 });
+  });
+});
+
+describe("mergeSourceSignups", () => {
+  it("adds sign-ups to sources, keeps direct, adds sign-up-only sources, busiest first", () => {
+    expect(
+      mergeSourceSignups(
+        [
+          { key: "google", visitors: 90, pageviews: 200 },
+          { key: null, visitors: 40, pageviews: 60 },
+        ],
+        [
+          { key: null, signups: 3 },
+          { key: "google", signups: 2 },
+          { key: "extension", signups: 7 },
+        ]
+      )
+    ).toEqual([
+      { key: "google", visitors: 90, pageviews: 200, signups: 2 },
+      { key: null, visitors: 40, pageviews: 60, signups: 3 },
+      { key: "extension", visitors: 0, pageviews: 0, signups: 7 },
+    ]);
+  });
+
+  it("caps the list", () => {
+    const visits = Array.from({ length: 25 }, (_, i) => ({ key: `s${i}`, visitors: 100 - i, pageviews: 1 }));
+    expect(mergeSourceSignups(visits, [], 20)).toHaveLength(20);
   });
 });

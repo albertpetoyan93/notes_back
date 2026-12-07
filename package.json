@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "build": "npx ts-node ./scripts/build.ts",
-    "dev:hot": "cross-env NODE_ENV=development npx ts-node -r ./preload.js ./src",
+    "dev:hot": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true npx ts-node -r ./preload.js ./src",
     "dev": "nodemon --exec \"npm run dev:hot\" --watch ./src -e ts",
     "start": "node start-prod.js",
     "migrate:prod": "cross-env NODE_ENV=production npx ts-node -r module-alias/register ./src/configs/DB/migrate.ts",

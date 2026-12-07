@@ -128,10 +128,14 @@ function redactSources(report: SourceReport) {
 
 /** Marketing sees sign-up counts under 5 as "<5" (visitor counts are not about accounts). */
 function redactTraffic(report: TrafficReport) {
-  const rows = (list: TrafficReport["campaigns"]) => list.map((r) => ({ ...r, signups: smallCount(r.signups) }));
+  const rows = <T extends { signups: number }>(list: T[]) => list.map((r) => ({ ...r, signups: smallCount(r.signups) }));
+  const totals = (t: TrafficReport["totals"]) => ({ ...t, signups: smallCount(t.signups) });
   return {
     ...report,
-    totals: { ...report.totals, signups: smallCount(report.totals.signups) },
+    totals: totals(report.totals),
+    daily: rows(report.daily),
+    previous: { ...report.previous, totals: totals(report.previous.totals), daily: rows(report.previous.daily) },
+    sources: rows(report.sources),
     campaigns: rows(report.campaigns),
     contents: rows(report.contents),
   };
