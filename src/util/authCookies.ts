@@ -4,7 +4,8 @@ export const ACCESS_COOKIE = "access_token";
 export const REFRESH_COOKIE = "refresh_token";
 
 export const ACCESS_MAX_AGE_MS = 15 * 60 * 1000;
-/** The vault app's refresh cookie: a web sign-in ends after 12 hours without use (F18). */
+/** The vault app's refresh cookie by default: a web sign-in ends after 12 hours without use (F18).
+ * A person may choose longer (users.webSessionHours); the session passes its own length. */
 export const REFRESH_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 function baseOptions(): CookieOptions {
@@ -25,7 +26,8 @@ function baseOptions(): CookieOptions {
 export function setAuthCookies(
   res: Response,
   accessToken: string,
-  refreshToken: string | null
+  refreshToken: string | null,
+  refreshMaxAgeMs: number = REFRESH_MAX_AGE_MS
 ) {
   res.cookie(ACCESS_COOKIE, accessToken, {
     ...baseOptions(),
@@ -36,7 +38,7 @@ export function setAuthCookies(
   if (!refreshToken) return;
   res.cookie(REFRESH_COOKIE, refreshToken, {
     ...baseOptions(),
-    maxAge: REFRESH_MAX_AGE_MS,
+    maxAge: refreshMaxAgeMs,
     path: "/api/auth",
   });
 }

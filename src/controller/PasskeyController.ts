@@ -158,7 +158,7 @@ export default class PasskeyController {
         throw new PasskeyError("This account needs a reset before you can sign in. Use “Forgot password” to get a link.");
       }
       const session = await AuthService.issueSession(user, sessionMeta(req));
-      setAuthCookies(res, session.accessToken, session.refreshToken);
+      setAuthCookies(res, session.accessToken, session.refreshToken, session.lifetimeMs);
       await AuditService.record({
         actorId: user.id,
         action: "login",

@@ -20,6 +20,8 @@ interface UserAttributes {
   autoLockMinutes?: number;
   /** Lock the browser extension after this many idle minutes; 0 = never. */
   extensionAutoLockMinutes?: number;
+  /** How long a vault app sign-in lasts without use (migration 068). */
+  webSessionHours?: number;
   // End-to-end encryption (E2E_DESIGN.md). All key values are locked (wrapped).
   e2eEnabled?: boolean;
   e2eSince?: Date | null;
@@ -57,6 +59,7 @@ interface UserCreationAttributes
     | "twoFactorLastStep"
     | "autoLockMinutes"
     | "extensionAutoLockMinutes"
+    | "webSessionHours"
     | "e2eEnabled"
     | "e2eSince"
     | "mustChangeMasterPassword"
@@ -94,6 +97,7 @@ class User
   public twoFactorLastStep?: number | null;
   public autoLockMinutes!: number;
   public extensionAutoLockMinutes!: number;
+  public webSessionHours!: number;
   public e2eEnabled!: boolean;
   public e2eSince?: Date | null;
   public mustChangeMasterPassword!: boolean;
@@ -176,6 +180,7 @@ User.init(
       allowNull: false,
       defaultValue: 360,
     },
+    webSessionHours: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 12 },
     e2eEnabled: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     e2eSince: { type: DataTypes.DATE, allowNull: true },
     mustChangeMasterPassword: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },

@@ -9,9 +9,10 @@ vi.mock("./CompanyPolicyService", () => ({ default: { forUser: vi.fn() } }));
 vi.mock("./AuditService", () => ({ default: { record: vi.fn() } }));
 
 import UserSession from "../models/UserSession";
+import User from "../models/User";
 import CompanyPolicyService from "./CompanyPolicyService";
 import AuditService from "./AuditService";
-import SessionService, { EXTENSION_SESSION_MS, WEB_IDLE_MS } from "./SessionService";
+import SessionService, { EXTENSION_SESSION_MS, WEB_IDLE_MS, webSessionMs } from "./SessionService";
 import { REFRESH_MAX_AGE_MS } from "../util/authCookies";
 
 const sessions = vi.mocked(UserSession);
@@ -209,5 +210,54 @@ describe("F18 review fixes", () => {
       SessionService.rotate(refresh(), "extension", { ip: "9.9.9.9", userAgent: "Chrome X" })
     ).rejects.toMatchObject({ reason: "token_reused" });
     expect(AuditService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "session_token_reused" }));
+  });
+});
+
+describe("Stay signed in: a person can choose a longer web sign-in (8 Dec)", () => {
+  const chosen = (hours: number) => vi.mocked(User.findByPk).mockResolvedValue({ webSessionHours: hours } as never);
+
+  it("allows 12 h, 24 h, 3, 7 and 14 days; anything else means 12 hours", () => {
+    expect([12, 24, 72, 168, 336].map(webSessionMs)).toEqual([12 * HOUR, 24 * HOUR, 3 * DAY, 7 * DAY, 14 * DAY]);
+    expect(webSessionMs(undefined)).toBe(12 * HOUR);
+    expect(webSessionMs(1000)).toBe(12 * HOUR);
+  });
+
+  it("7 days chosen: a new web sign-in, its refresh token and cookie length last 7 days", async () => {
+    chosen(168);
+    sessions.create.mockResolvedValue({ id: 5 } as never);
+    const web = await SessionService.create(1, "web", {});
+    near((sessions.create.mock.calls[0][0] as { expiresAt: Date }).expiresAt, 7 * DAY);
+    expect(lifetimeOf(web.refreshToken)).toBe(7 * DAY);
+    expect(web.lifetimeMs).toBe(7 * DAY);
+  });
+
+  it("7 days chosen, used 3 days ago: still signed in, for another 7 days", async () => {
+    chosen(168);
+    stored({ lastActiveAt: new Date(Date.now() - 3 * DAY) });
+    sessions.update.mockResolvedValue([1] as never);
+    const tokens = await SessionService.rotate(refresh(), "web", {});
+    near((sessions.update.mock.calls[0][0] as { expiresAt: Date }).expiresAt, 7 * DAY);
+    expect(lifetimeOf(tokens.refreshToken)).toBe(7 * DAY);
+  });
+
+  it("24 hours chosen, unused for 25 hours: signed out", async () => {
+    chosen(24);
+    const row = stored({ lastActiveAt: new Date(Date.now() - 25 * HOUR) });
+    await expect(SessionService.rotate(refresh(), "web", {})).rejects.toMatchObject({ reason: "idle_signed_out" });
+    expect(row.destroy).toHaveBeenCalled();
+  });
+
+  it("14 days chosen, but the company signs people in again every 7 days: the company wins", async () => {
+    chosen(336);
+    vi.mocked(CompanyPolicyService.forUser).mockResolvedValue({ maxSessionDays: 7 } as never);
+    stored({ lastActiveAt: new Date(Date.now() - HOUR), createdAt: new Date(Date.now() - 8 * DAY) });
+    await expect(SessionService.rotate(refresh(), "web", {})).rejects.toMatchObject({ reason: "max_session_days" });
+  });
+
+  it("the extension keeps 7 days whatever the web choice", async () => {
+    chosen(336);
+    sessions.create.mockResolvedValue({ id: 5 } as never);
+    const extension = await SessionService.create(1, "extension", {});
+    expect(lifetimeOf(extension.refreshToken)).toBe(7 * DAY);
   });
 });

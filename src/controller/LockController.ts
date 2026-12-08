@@ -6,6 +6,7 @@ import PasskeyService, { PasskeyError } from "../services/PasskeyService";
 import SessionService, {
   AUTO_LOCK_CHOICES,
   EXTENSION_AUTO_LOCK_CHOICES,
+  WEB_SESSION_HOUR_CHOICES,
 } from "../services/SessionService";
 import E2EAccountService from "../services/E2EAccountService";
 
@@ -124,7 +125,10 @@ export default class LockController {
     }
   };
 
-  /** Change how long the vault app and/or the extension may sit idle before they lock. */
+  /**
+   * Change how long the vault app and/or the extension may sit idle before they lock,
+   * and how long a vault app sign-in lasts without use (webSessionHours).
+   */
   static settings = async (req: LockRequest, res: Response, next: NextFunction) => {
     try {
       const hasVault = Object.prototype.hasOwnProperty.call(req.body || {}, "autoLockMinutes");
@@ -132,9 +136,17 @@ export default class LockController {
         req.body || {},
         "extensionAutoLockMinutes"
       );
-      if (!hasVault && !hasExtension) {
+      const hasWebSession = Object.prototype.hasOwnProperty.call(req.body || {}, "webSessionHours");
+      if (!hasVault && !hasExtension && !hasWebSession) {
         res.status(HttpStatusCodes.BAD_REQUEST).send({
-          message: "Send autoLockMinutes and/or extensionAutoLockMinutes.",
+          message: "Send autoLockMinutes, extensionAutoLockMinutes and/or webSessionHours.",
+        });
+        return;
+      }
+      const webSessionHours = hasWebSession ? Number(req.body.webSessionHours) : undefined;
+      if (hasWebSession && !WEB_SESSION_HOUR_CHOICES.includes(webSessionHours as number)) {
+        res.status(HttpStatusCodes.BAD_REQUEST).send({
+          message: `Choose one of: ${WEB_SESSION_HOUR_CHOICES.join(", ")} hours.`,
         });
         return;
       }
@@ -159,12 +171,21 @@ export default class LockController {
         return;
       }
 
-      const patch: { autoLockMinutes?: number; extensionAutoLockMinutes?: number } = {};
+      const patch: { autoLockMinutes?: number; extensionAutoLockMinutes?: number; webSessionHours?: number } = {};
       if (hasVault) patch.autoLockMinutes = vaultMinutes;
       if (hasExtension) patch.extensionAutoLockMinutes = extensionMinutes;
+      if (hasWebSession) patch.webSessionHours = webSessionHours;
       await user.update(patch);
 
-      await AuditService.record({
+      if (hasWebSession) {
+        await AuditService.record({
+          actorId: user.id,
+          action: "web_session_length_changed",
+          details: { hours: webSessionHours },
+          req,
+        });
+      }
+      if (hasVault || hasExtension) await AuditService.record({
         actorId: user.id,
         action: "auto_lock_changed",
         details: {
@@ -176,6 +197,7 @@ export default class LockController {
       res.status(HttpStatusCodes.OK).send({
         autoLockMinutes: user.autoLockMinutes,
         extensionAutoLockMinutes: user.extensionAutoLockMinutes,
+        webSessionHours: user.webSessionHours,
       });
     } catch (e) {
       next(e);

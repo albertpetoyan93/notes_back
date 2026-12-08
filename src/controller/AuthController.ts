@@ -81,7 +81,7 @@ export default class AuthController {
       }
 
       const session = await AuthService.issueSession(user, sessionMeta(req));
-      setAuthCookies(res, session.accessToken, session.refreshToken);
+      setAuthCookies(res, session.accessToken, session.refreshToken, session.lifetimeMs);
       await AuditService.record({ actorId: user.id, action: "login", details: { kind: "web" }, req });
 
       res.status(HttpStatusCodes.OK).send({
@@ -129,7 +129,7 @@ export default class AuthController {
       await SignupSourceService.capture(user.id, req.body.signupSource, Boolean(req.get("x-keevo-extension-version")));
 
       const session = await AuthService.issueSession(user, sessionMeta(req));
-      setAuthCookies(res, session.accessToken, session.refreshToken);
+      setAuthCookies(res, session.accessToken, session.refreshToken, session.lifetimeMs);
 
       res.status(HttpStatusCodes.CREATED).send({
         message: "User registered successfully",
@@ -272,7 +272,7 @@ export default class AuthController {
         req.cookies?.refresh_token,
         sessionMeta(req)
       );
-      setAuthCookies(res, session.accessToken, session.refreshToken);
+      setAuthCookies(res, session.accessToken, session.refreshToken, session.lifetimeMs);
       res.status(HttpStatusCodes.OK).send({ ok: true });
     } catch (error) {
       // Why it was refused, to find out why some sessions end early (unlock after idle time).
@@ -315,7 +315,7 @@ export default class AuthController {
       }
 
       const session = await AuthService.issueSession(user, sessionMeta(req));
-      setAuthCookies(res, session.accessToken, session.refreshToken);
+      setAuthCookies(res, session.accessToken, session.refreshToken, session.lifetimeMs);
       await AuditService.record({
         actorId: user.id,
         action: "login",
@@ -613,6 +613,9 @@ export default class AuthController {
           rules
         ),
         autoLockLimit: rules.maxIdleMinutes,
+        webSessionHours: user.webSessionHours ?? 12,
+        // A company "sign in again every N days" rule, so the settings can say it applies.
+        maxSessionDays: rules.maxSessionDays ?? null,
         // Not confirmed yet: invites and shares to this address wait (and the app asks to confirm).
         emailVerified: !!user.emailVerifiedAt,
         locked: Boolean((req.user as { locked?: boolean } | undefined)?.locked),

@@ -19,11 +19,26 @@ export const ADMIN_IDLE_MS = 30 * 60 * 1000;
 export const ADMIN_MAX_MS = 12 * 60 * 60 * 1000;
 
 /**
- * A vault app sign-in ends after 12 hours without use (F18; owner's decision
- * 20 Nov: counted from the last real input, not from sign-in). The extension
- * keeps 7 days: it locks on its own timer and unlocking needs the master password.
+ * A vault app sign-in ends after 12 hours without use by default (F18; owner's decision
+ * 20 Nov: counted from the last real input, not from sign-in). Each person can choose a
+ * longer time in Settings (owner, 8 Dec): users.webSessionHours, one of WEB_SESSION_HOUR_CHOICES.
+ * The extension keeps 7 days: it locks on its own timer and unlocking needs the master password.
  */
 export const WEB_IDLE_MS = 12 * 60 * 60 * 1000;
+export const DEFAULT_WEB_SESSION_HOURS = 12;
+/** 12 hours, 24 hours, 3 days, 7 days, 14 days. */
+export const WEB_SESSION_HOUR_CHOICES = [12, 24, 72, 168, 336];
+
+/** A person's chosen web sign-in length, falling back to 12 hours for anything unexpected. */
+export function webSessionMs(hours: number | null | undefined) {
+  const h = WEB_SESSION_HOUR_CHOICES.includes(Number(hours)) ? Number(hours) : DEFAULT_WEB_SESSION_HOURS;
+  return h * 60 * 60 * 1000;
+}
+
+async function userWebSessionMs(userId: number) {
+  const user = await User.findByPk(userId, { attributes: ["webSessionHours"] });
+  return webSessionMs(user?.webSessionHours);
+}
 export const EXTENSION_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function adminSessionUsable(
@@ -70,6 +85,8 @@ export interface SessionTokens {
   /** Null when the browser already holds the newest refresh token. */
   refreshToken: string | null;
   sessionId: number;
+  /** How long the refresh token lasts, for the refresh cookie (absent: the 12-hour default). */
+  lifetimeMs?: number;
 }
 
 function hash(value: string) {
@@ -80,13 +97,10 @@ function newTokenId() {
   return crypto.randomBytes(32).toString("hex");
 }
 
-function lifetime(kind: SessionKind) {
+/** Web sign-ins last as long as the person chose; the others are fixed. */
+async function lifetime(kind: SessionKind, userId: number) {
   if (kind === "admin") return ADMIN_MAX_MS;
-  return kind === "web" ? WEB_IDLE_MS : EXTENSION_SESSION_MS;
-}
-
-function expiry(kind: SessionKind) {
-  return new Date(Date.now() + lifetime(kind));
+  return kind === "web" ? userWebSessionMs(userId) : EXTENSION_SESSION_MS;
 }
 
 type AccessType = "access" | "admin_access";
@@ -127,20 +141,22 @@ class SessionService {
     });
 
     const tokenId = newTokenId();
+    const lifetimeMs = await lifetime(kind, userId);
     const session = await UserSession.create({
       userId,
       kind,
       tokenHash: hash(tokenId),
       lastUsedAt: new Date(),
       lastActiveAt: new Date(),
-      expiresAt: expiry(kind),
+      expiresAt: new Date(Date.now() + lifetimeMs),
       ...metaFields(meta),
     });
 
     return {
       accessToken: this.signAccessToken(userId, session.id, accessType(kind)),
-      refreshToken: this.signRefreshToken(userId, session.id, tokenId, kind),
+      refreshToken: this.signRefreshToken(userId, session.id, tokenId, lifetimeMs),
       sessionId: session.id,
+      lifetimeMs,
     };
   }
 
@@ -177,10 +193,11 @@ class SessionService {
     ) {
       throw new RefreshError("session_expired", { sid: session.id, kind });
     }
+    const lifetimeMs = await lifetime(kind, session.userId);
     if (kind === "web") {
       // Real input only (touch/unlock); a locked tab polling in the background doesn't count.
       const lastUse = new Date(session.lastActiveAt ?? session.createdAt).getTime();
-      if (Date.now() - lastUse > WEB_IDLE_MS) {
+      if (Date.now() - lastUse > lifetimeMs) {
         await session.destroy();
         throw new RefreshError("idle_signed_out", { sid: session.id });
       }
@@ -206,7 +223,7 @@ class SessionService {
         rotatedAt: new Date(),
         lastUsedAt: new Date(),
         // An admin session ends 12 hours after sign-in, however often it refreshes.
-        ...(kind === "admin" ? {} : { expiresAt: expiry(kind) }),
+        ...(kind === "admin" ? {} : { expiresAt: new Date(Date.now() + lifetimeMs) }),
         ...metaFields(meta),
       },
       { where: { id: session.id, tokenHash: presented } }
@@ -215,8 +232,9 @@ class SessionService {
     if (rotated === 1) {
       return {
         accessToken: this.signAccessToken(session.userId, session.id, accessType(kind)),
-        refreshToken: this.signRefreshToken(session.userId, session.id, tokenId, kind),
+        refreshToken: this.signRefreshToken(session.userId, session.id, tokenId, lifetimeMs),
         sessionId: session.id,
+        lifetimeMs,
       };
     }
 
@@ -231,6 +249,7 @@ class SessionService {
         // The newest refresh token is already with the browser / extension.
         refreshToken: null,
         sessionId: session.id,
+        lifetimeMs,
       };
     }
 
@@ -436,9 +455,9 @@ class SessionService {
     });
   }
 
-  private static signRefreshToken(userId: number, sid: number, jti: string, kind: SessionKind) {
+  private static signRefreshToken(userId: number, sid: number, jti: string, lifetimeMs: number) {
     return jwt.sign({ userId, type: "refresh", sid, jti }, EnvVars.Jwt.Secret, {
-      expiresIn: Math.round(lifetime(kind) / 1000),
+      expiresIn: Math.round(lifetimeMs / 1000),
     });
   }
 }

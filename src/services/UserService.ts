@@ -16,6 +16,7 @@ class UserService {
         "twoFactorEnabled",
         "autoLockMinutes",
         "extensionAutoLockMinutes",
+        "webSessionHours",
         "e2eEnabled",
         "mustChangeMasterPassword",
         "emailVerifiedAt",
