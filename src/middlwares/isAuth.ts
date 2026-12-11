@@ -40,17 +40,17 @@ const isAuth: RequestHandler = async (
     const token = bearer || (req.cookies?.access_token as string | undefined);
 
     if (!token) {
-      throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED);
+      throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED, "unauthorized");
     }
     const { userId, type, sid } = tokenVerify(token);
     // Only access tokens: refresh and 2FA-challenge tokens are signed with the same secret.
     if (!userId || type !== "access") {
-      throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED);
+      throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED, "unauthorized");
     }
     const user = await UserService.getUserById(userId);
 
     if (!user) {
-      throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED);
+      throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED, "unauthorized");
     }
 
     // Tokens from before per-device sessions have no sid; they expire within 15 minutes.
@@ -61,7 +61,7 @@ const isAuth: RequestHandler = async (
       const state = await SessionService.state(sid, userId, minutes);
       // Staff sessions never open the vault.
       if (!state.active || state.kind === "admin") {
-        throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED);
+        throw new CustomError("Unauthorized", HttpStatusCodes.UNAUTHORIZED, "unauthorized");
       }
       locked = state.locked;
       kind = state.kind;

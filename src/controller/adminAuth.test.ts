@@ -271,7 +271,7 @@ describe("POST /2fa", () => {
     vi.mocked(TwoFactorService.verify).mockResolvedValue(true);
     const { res } = await run(AuthController.verifyTwoFactor, mockReq({ challengeToken: adminChallenge(), code: "123456" }));
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.send).toHaveBeenCalledWith({ message: "Sign-in expired. Enter your password again." });
+    expect(res.send).toHaveBeenCalledWith({ message: "Sign-in expired. Enter your password again.", code: "challenge_expired" });
     expect(SessionService.create).not.toHaveBeenCalled();
     expect(res.cookie).not.toHaveBeenCalled();
   });

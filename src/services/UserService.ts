@@ -17,6 +17,7 @@ class UserService {
         "autoLockMinutes",
         "extensionAutoLockMinutes",
         "webSessionHours",
+        "locale",
         "e2eEnabled",
         "mustChangeMasterPassword",
         "emailVerifiedAt",

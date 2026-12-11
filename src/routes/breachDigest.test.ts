@@ -14,7 +14,9 @@ vi.mock("@src/services/BreachDigestService", async (importOriginal) => {
   return { ...actual, default: { isOn: vi.fn(async () => false), set: vi.fn(async () => undefined) } };
 });
 vi.mock("@src/configs/DB/sequelize", () => ({ default: { query: vi.fn() } }));
+vi.mock("@src/models/User", () => ({ default: { findByPk: vi.fn() } }));
 
+import User from "@src/models/User";
 import BreachDigestService, { unsubscribeToken } from "@src/services/BreachDigestService";
 import breachDigest from "./breachDigest";
 
@@ -50,5 +52,45 @@ describe("/api/breach-digest", () => {
     await request(app()).get(`/api/breach-digest/unsubscribe?u=10&t=${unsubscribeToken(9)}`).expect(400);
     await request(app()).get("/api/breach-digest/unsubscribe?u=9&t=abc").expect(400);
     expect(set).not.toHaveBeenCalled();
+  });
+});
+
+describe("the unsubscribe page speaks the reader's language", () => {
+  const link = (id = 9) => `/api/breach-digest/unsubscribe?u=${id}&t=${unsubscribeToken(id)}`;
+  const saved = (locale: string | null) => vi.mocked(User.findByPk).mockResolvedValue(locale === undefined ? null : ({ locale } as never));
+  beforeEach(() => {
+    set.mockClear();
+    vi.mocked(User.findByPk).mockReset().mockResolvedValue(null as never);
+  });
+
+  it("follows the saved language of the person the link is for", async () => {
+    saved("fr");
+    const res = await request(app()).get(link()).set("Accept-Language", "en").expect(200);
+    expect(res.text).toContain('<html lang="fr">');
+    expect(res.text).toContain("vous ne recevrez plus d’e-mails d’alerte");
+  });
+  it("else follows the browser", async () => {
+    saved(null);
+    expect((await request(app()).get(link()).set("Accept-Language", "fr-CA,fr;q=0.9").expect(200)).text).toContain('<html lang="fr">');
+    expect((await request(app()).get(link()).set("Accept-Language", "de").expect(200)).text).toContain('<html lang="en">');
+    expect((await request(app()).get(link()).expect(200)).text).toContain("won't get breach emails");
+  });
+  it("a link that doesn't work is French for a French browser, and looks nobody up", async () => {
+    const res = await request(app()).get("/api/breach-digest/unsubscribe?u=9&t=abc").set("Accept-Language", "fr").expect(400);
+    expect(res.text).toContain("Ce lien ne fonctionne pas.");
+    expect(User.findByPk).not.toHaveBeenCalled();
+  });
+  it("stays English while French is off", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    saved("fr");
+    const res = await request(app()).get(link()).set("Accept-Language", "fr").expect(200);
+    vi.unstubAllEnvs();
+    expect(res.text).toContain('<html lang="en">');
+    expect(res.text).toContain("won't get breach emails");
+  });
+  it("still turns the emails off when the language lookup fails", async () => {
+    vi.mocked(User.findByPk).mockRejectedValue(new Error("db down"));
+    await request(app()).get(link()).expect(200);
+    expect(set).toHaveBeenCalledWith(9, false);
   });
 });

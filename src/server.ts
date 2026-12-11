@@ -1,3 +1,4 @@
+import { translateErrors } from "./middlwares/translateErrors";
 import EnvVars from "@src/common/EnvVars";
 import { NodeEnvs } from "@src/common/misc";
 import cookieParser from "cookie-parser";
@@ -52,6 +53,8 @@ if (EnvVars.NodeEnv === NodeEnvs.Production.valueOf()) {
   );
 }
 
+// Request errors answer in the Accept-Language language.
+app.use("/api", translateErrors);
 // Add APIs, must be after middleware
 app.use("/api", indexRouter);
 
@@ -60,6 +63,7 @@ app.use((err: any, _: Request, res: Response, _next: NextFunction) => {
   res.status(err.status || 500).json({
     status: err.status || 500,
     message: err.message || "Server error",
+    ...(err.code && typeof err.code === "string" ? { code: err.code } : {}),
   });
 });
 

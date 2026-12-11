@@ -28,6 +28,8 @@ export const WAIT_CHOICES = [0, 24, 48, 72];
 const MAX_CONTINUITY_ITEMS = 500;
 
 export class RecoveryError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }
@@ -35,7 +37,7 @@ export class RecoveryError extends Error {
 
 const sealed = (value: unknown, name: string) => {
   const text = String(value || "");
-  if (!SEALED.test(text)) throw new RecoveryError(`Bad ${name}.`);
+  if (!SEALED.test(text)) throw new RecoveryError(`Bad ${name}.`); // i18n-ignore: names a malformed field; only a buggy client sees it
   return text;
 };
 
@@ -306,17 +308,25 @@ class CompanyRecoveryService {
     }
     // Told to everyone involved, including anyone removed as custodian.
     const custodianIds = await this.activeCustodianIds(companyId);
-    const parts: string[] = [];
-    if (result.added?.length || result.removed?.length) {
-      parts.push(`Custodians are now ${await this.emails(custodianIds)}.`);
-      if (result.removed?.length) parts.push(`Removed: ${await this.emails(result.removed)}.`);
-    }
-    if (result.waitHours !== undefined) parts.push(`Waiting period: ${result.waitHours} h.`);
-    if (parts.length) {
-      await notifyRecovery(companyId, `Vault recovery settings changed in ${company.name}. ${parts.join(" ")}`, [
-        ...custodianIds,
-        ...(result.removed || []),
-      ]);
+    const changed = Boolean(result.added?.length || result.removed?.length);
+    const who = changed ? await this.emails(custodianIds) : "";
+    const gone = result.removed?.length ? await this.emails(result.removed) : "";
+    const waited = result.waitHours;
+    // Whole sentences, so each has its French (the notice is written in each person's language).
+    const message =
+      changed && gone && waited !== undefined
+        ? `Vault recovery settings changed in ${company.name}. Custodians are now ${who}. Removed: ${gone}. Waiting period: ${waited} h.`
+        : changed && gone
+          ? `Vault recovery settings changed in ${company.name}. Custodians are now ${who}. Removed: ${gone}.`
+          : changed && waited !== undefined
+            ? `Vault recovery settings changed in ${company.name}. Custodians are now ${who}. Waiting period: ${waited} h.`
+            : changed
+              ? `Vault recovery settings changed in ${company.name}. Custodians are now ${who}.`
+              : waited !== undefined
+                ? `Vault recovery settings changed in ${company.name}. Waiting period: ${waited} h.`
+                : null;
+    if (message) {
+      await notifyRecovery(companyId, message, [...custodianIds, ...(result.removed || [])]);
     }
     return result;
   }

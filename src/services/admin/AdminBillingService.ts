@@ -344,6 +344,7 @@ class AdminBillingService {
         planName: PLANS[plan].name,
         endsAt: end,
         companyName: to.companyName,
+        locale: to.locale,
       }).catch(() => undefined);
     }
     return subscription;
@@ -401,7 +402,7 @@ class AdminBillingService {
     if (subscription.userId) {
       const to = await recipient(subscription);
       if (to) {
-        await EmailService.sendComplimentaryEnded({ to: to.email, planName: PLANS[subscription.plan].name }).catch(
+        await EmailService.sendComplimentaryEnded({ to: to.email, planName: PLANS[subscription.plan].name, locale: to.locale }).catch(
           () => undefined
         );
       }

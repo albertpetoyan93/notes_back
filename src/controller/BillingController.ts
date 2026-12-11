@@ -5,13 +5,14 @@ import DiscountService from "../services/DiscountService";
 import FamilyService, { FamilyError } from "../services/FamilyService";
 import PaymentService from "../services/PaymentService";
 import StripeService from "../services/StripeService";
+import { requestLocale } from "../util/locale";
 
 async function respond(res: Response, fallback: string, run: () => Promise<unknown>) {
   try {
     res.json(await run());
   } catch (error: any) {
     if (error instanceof BillingError || error instanceof FamilyError) {
-      return res.status(error.status).json({ message: error.message });
+      return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
     }
     // Stripe said no (card, price, account setup): pass its message on.
     if (error?.type && String(error.type).startsWith("Stripe")) {
@@ -117,12 +118,12 @@ export default class BillingController {
 
   /** A Stripe Checkout page. Body: { plan: "premium" | "family" | "team", interval: "month" | "year", companyId? }. */
   static checkout = async (req: any, res: Response) => {
-    await respond(res, "Could not open checkout", () => StripeService.checkout(req.user.id, req.body || {}));
+    await respond(res, "Could not open checkout", () => StripeService.checkout(req.user.id, req.body || {}, requestLocale(req)));
   };
 
   /** Stripe's customer portal (card, invoices, billing details). Body: { companyId? }. */
   static portal = async (req: any, res: Response) => {
-    await respond(res, "Could not open billing", () => StripeService.portal(req.user.id, req.body || {}));
+    await respond(res, "Could not open billing", () => StripeService.portal(req.user.id, req.body || {}, requestLocale(req)));
   };
 
   /** Cancel at the end of the paid period. Body: { companyId? }. */
@@ -204,7 +205,7 @@ export default class BillingController {
       res.status(201).json(subscription);
     } catch (error: any) {
       if (error instanceof BillingError) {
-        return res.status(error.status).json({ message: error.message });
+        return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       }
       console.error("Error starting trial:", error);
       res.status(500).json({ message: "Could not start the trial" });

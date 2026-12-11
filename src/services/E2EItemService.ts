@@ -95,7 +95,7 @@ export const isE2EAnswer = (error: any) => error?.code === "e2e_keys_needed";
 
 export function assertEncData(value: unknown, name = "encrypted data"): string {
   const text = String(value || "");
-  if (text.length > ENC_MAX || !ENC_DATA.test(text)) throw httpError(`Bad ${name}.`, 400);
+  if (text.length > ENC_MAX || !ENC_DATA.test(text)) throw httpError(`Bad ${name}.`, 400); // i18n-ignore: names a malformed field; only a buggy client sees it
   return text;
 }
 
@@ -111,7 +111,7 @@ export function assertSealed(input: any, options: { work?: boolean } = {}): Seal
 
 const assertKey = (value: unknown, pattern: RegExp, name: string) => {
   const text = String(value || "");
-  if (!pattern.test(text)) throw httpError(`Bad ${name}.`, 400);
+  if (!pattern.test(text)) throw httpError(`Bad ${name}.`, 400); // i18n-ignore: names a malformed field; only a buggy client sees it
   return text;
 };
 

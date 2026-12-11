@@ -1,6 +1,7 @@
 import User from "../models/User";
 import EmailService from "./EmailService";
 import NotificationService from "./NotificationService";
+import { localeForEmail } from "../util/locale";
 
 /**
  * Leftovers of the old "company admin recovery" (removed 11 Nov 2026, ADR-001):
@@ -24,7 +25,7 @@ class AdminResetLeftovers {
     if (notify) {
       for (const person of people) {
         await NotificationService.create(person.id, NOTICE).catch(() => undefined);
-        await EmailService.sendSecurityNotice({ to: person.email, what: NOTICE }).catch(() => undefined);
+        await EmailService.sendSecurityNotice({ to: person.email, what: NOTICE, locale: await localeForEmail(person.email) }).catch(() => undefined);
         notified += 1;
       }
     }

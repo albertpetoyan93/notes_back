@@ -2,8 +2,8 @@
 
 type CollectionRef = { id: number; companyId: number | null };
 
-function fail(status: number, message: string): never {
-  throw Object.assign(new Error(message), { status });
+function fail(status: number, message: string, code: string): never {
+  throw Object.assign(new Error(message), { status, code });
 }
 
 /** The company that owns an item from its collections, or null for a personal item. */
@@ -14,9 +14,9 @@ export function owningCompany(collections: CollectionRef[]): number | null {
     if (c.companyId === null || c.companyId === undefined) personal = true;
     else companies.add(c.companyId);
   }
-  if (companies.size > 1) fail(400, "An item can belong to only one company.");
+  if (companies.size > 1) fail(400, "An item can belong to only one company.", "blocked_two_companies");
   if (companies.size === 1 && personal) {
-    fail(400, "A company item can only be in that company's collections.");
+    fail(400, "A company item can only be in that company's collections.", "blocked_mixed");
   }
   return companies.size === 1 ? [...companies][0] : null;
 }
@@ -33,15 +33,15 @@ export function checkCollectionChange(
 ): { companyId: number | null; movesToCompany: boolean } {
   const nextCompanyId = owningCompany(next);
   if (currentCompanyId === null && legacyWork) {
-    if (nextCompanyId === null) fail(409, "A company item stays in the company. Copy it to your personal vault instead.");
+    if (nextCompanyId === null) fail(409, "A company item stays in the company. Copy it to your personal vault instead.", "blocked_leave_company");
     return { companyId: nextCompanyId, movesToCompany: false };
   }
   // Check the other-company case first so naming a new company is a 400, not a "stays" 409.
   if (currentCompanyId !== null && nextCompanyId !== null && nextCompanyId !== currentCompanyId) {
-    fail(400, "An item can belong to only one company.");
+    fail(400, "An item can belong to only one company.", "blocked_two_companies");
   }
   if (currentCompanyId !== null && nextCompanyId === null) {
-    fail(409, "A company item stays in the company. Copy it to your personal vault instead.");
+    fail(409, "A company item stays in the company. Copy it to your personal vault instead.", "blocked_leave_company");
   }
   return {
     companyId: nextCompanyId,

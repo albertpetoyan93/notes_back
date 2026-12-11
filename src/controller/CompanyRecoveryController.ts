@@ -26,7 +26,7 @@ const auditRequest = (
 
 const fail = (error: any, res: Response, what: string) => {
   if (error instanceof RecoveryError || error instanceof E2EError) {
-    return res.status(error.status).json({ message: error.message });
+    return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
   }
   console.error(`Error with vault recovery (${what}):`, error);
   return res.status(500).json({ message: "Something went wrong. Try again." });

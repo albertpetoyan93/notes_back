@@ -10,7 +10,7 @@ class SupportRequestController {
       res.status(HttpStatusCodes.OK).send(await SupportRequestService.confirm(token));
     } catch (e: any) {
       if (e?.status === HttpStatusCodes.GONE) {
-        res.status(e.status).send({ message: e.message });
+        res.status(e.status).send({ message: e.message, code: "link_gone" });
         return;
       }
       next(e);

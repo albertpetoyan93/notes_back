@@ -30,7 +30,7 @@ export default class CollectionController {
       await E2EItemService.applyKeys(req.user?.id, { collections: req.body?.collections });
       res.json({ ok: true });
     } catch (error: any) {
-      if (error?.status >= 400 && error?.status < 500) return res.status(error.status).json({ message: error.message });
+      if (error?.status >= 400 && error?.status < 500) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       console.error("Error storing collection keys:", error);
       res.status(500).json({ message: "Error storing collection keys" });
     }
@@ -41,7 +41,7 @@ export default class CollectionController {
     try {
       res.json(await E2EItemService.applyNames(req.user?.id, req.body?.items));
     } catch (error: any) {
-      if (error?.status >= 400 && error?.status < 500) return res.status(error.status).json({ message: error.message });
+      if (error?.status >= 400 && error?.status < 500) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       console.error("Error storing collection names:", error);
       res.status(500).json({ message: "Error storing collection names" });
     }
@@ -54,7 +54,7 @@ export default class CollectionController {
       if (isNaN(id)) return res.status(400).json({ message: "Invalid collection ID" });
       res.json(await E2EItemService.rotate(req.user?.id, id, req.body));
     } catch (error: any) {
-      if (error?.status >= 400 && error?.status < 500) return res.status(error.status).json({ message: error.message });
+      if (error?.status >= 400 && error?.status < 500) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       console.error("Error replacing a collection key:", error);
       res.status(500).json({ message: "Error replacing the collection key" });
     }
@@ -291,7 +291,7 @@ export default class CollectionController {
       res.json({ ok: true });
     } catch (error: any) {
       if (error?.status) {
-        return res.status(error.status).json({ message: error.message });
+        return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       }
       console.error("Error leaving collection:", error);
       res.status(500).json({ message: "Error leaving the collection" });

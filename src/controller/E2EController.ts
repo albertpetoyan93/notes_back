@@ -5,12 +5,13 @@ import AccountResetService from "../services/AccountResetService";
 import AuditService from "../services/AuditService";
 import E2EAccountService, { E2EError } from "../services/E2EAccountService";
 import EmailService from "../services/EmailService";
+import { localeForEmail } from "../util/locale";
 
 type AuthedRequest = Request & { user?: { id: number; sessionId?: number } };
 
 const fail = (error: unknown, res: Response, next: NextFunction) => {
   if (error instanceof E2EError) {
-    res.status(error.status).send({ message: error.message });
+    res.status(error.status).send({ message: error.message, ...(error.code ? { code: error.code } : {}) });
     return;
   }
   next(error);
@@ -24,8 +25,8 @@ const signedInUser = async (req: AuthedRequest, res: Response) => {
 
 // Told by email, because a master password change or a recovery is the kind
 // of thing a person must notice if it wasn't them.
-const tell = (user: User, what: string) =>
-  EmailService.sendSecurityNotice({ to: user.email, what }).catch(() => undefined);
+const tell = async (user: User, what: string) =>
+  EmailService.sendSecurityNotice({ to: user.email, what, locale: await localeForEmail(user.email) }).catch(() => undefined);
 
 export default class E2EController {
   /** Public. Key settings for signing in (made up for unknown addresses). */

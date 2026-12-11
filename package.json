@@ -4,6 +4,7 @@
   "description": "Backend API for Notes Application",
   "scripts": {
     "test": "vitest run",
+    "french:review": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/french-review.ts",
     "build": "npx ts-node ./scripts/build.ts",
     "dev:hot": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true npx ts-node -r ./preload.js ./src",
     "dev": "nodemon --exec \"npm run dev:hot\" --watch ./src -e ts",

@@ -18,6 +18,7 @@ import VersionService from "./VersionService";
 import CompanyPolicyService from "./CompanyPolicyService";
 import E2EItemService, { BLANK_FIELDS, assertEncData, assertSealed, collectionLabel } from "./E2EItemService";
 import { isWorkItem, owningCompany } from "./workItems";
+import { localeForUser } from "../util/locale";
 
 interface NoteFilters {
   category?: string;
@@ -1495,6 +1496,7 @@ class NoteService {
       to: recipient.email,
       noteTitle: "",
       companyId,
+      locale: localeForUser(recipient),
     });
 
     return NoteShare.findByPk(share.id, {

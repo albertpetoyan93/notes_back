@@ -16,6 +16,7 @@ import E2EAccountService, { E2EError } from "@src/services/E2EAccountService";
 import { parseExtensionVersion } from "@src/services/admin/extensionVersion";
 import SignupSourceService from "@src/services/SignupSourceService";
 import { userByEmail } from "@src/util/userByEmail";
+import { localeForEmail } from "../util/locale";
 
 export function publicUser(user: {
   id: number;
@@ -42,8 +43,8 @@ export function sessionMeta(req: Request): SessionMeta {
   };
 }
 
-function notifyTwoFactorChanged(user: User, enabled: boolean) {
-  EmailService.sendTwoFactorChanged({ to: user.email, enabled }).catch(
+async function notifyTwoFactorChanged(user: User, enabled: boolean) {
+  EmailService.sendTwoFactorChanged({ to: user.email, enabled, locale: await localeForEmail(user.email) }).catch(
     (error) => logger.err(error, true)
   );
 }
@@ -57,7 +58,7 @@ async function recordFailedLogin(req: Request, kind: "web" | "extension") {
 async function currentUser(req: AuthRequest, res: Response) {
   const user = req.user?.id ? await User.findByPk(req.user.id) : null;
   if (!user) {
-    res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized" });
+    res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized", code: "unauthorized" });
   }
   return user;
 }
@@ -123,6 +124,7 @@ export default class AuthController {
         password: keys.password,
         fullName,
         e2e: keys,
+        locale: req.body.locale,
       });
 
       // Where this account came from (website UTM tags, or the extension). Never fails sign-up.
@@ -137,7 +139,7 @@ export default class AuthController {
       });
     } catch (e: any) {
       if (e instanceof E2EError) {
-        res.status(e.status).send({ message: e.message });
+        res.status(e.status).send({ message: e.message, ...(e.code ? { code: e.code } : {}) });
         return;
       }
       if (e.message === "Username or email already exists") {
@@ -244,7 +246,7 @@ export default class AuthController {
     } catch {
       res
         .status(HttpStatusCodes.UNAUTHORIZED)
-        .send({ message: "Unauthorized" });
+        .send({ message: "Unauthorized", code: "unauthorized" });
     }
   };
 
@@ -281,7 +283,7 @@ export default class AuthController {
       clearAuthCookies(res);
       res
         .status(HttpStatusCodes.UNAUTHORIZED)
-        .send({ message: "Unauthorized", reason });
+        .send({ message: "Unauthorized", code: "unauthorized", reason });
     }
   };
 
@@ -324,8 +326,8 @@ export default class AuthController {
       });
       res.status(HttpStatusCodes.OK).send({ user: publicUser(user) });
     } catch (e: any) {
-      if (e.message === "Sign-in expired. Enter your password again.") {
-        res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: e.message });
+      if (e.code === "challenge_expired") {
+        res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: e.message, code: "challenge_expired" });
       } else {
         next(e);
       }
@@ -371,8 +373,8 @@ export default class AuthController {
         refreshToken: session.refreshToken,
       });
     } catch (e: any) {
-      if (e.message === "Sign-in expired. Enter your password again.") {
-        res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: e.message });
+      if (e.code === "challenge_expired") {
+        res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: e.message, code: "challenge_expired" });
       } else {
         next(e);
       }
@@ -464,7 +466,7 @@ export default class AuthController {
   static listSessions = async (req: AuthRequest, res: Response) => {
     const userId = req.user?.id;
     if (!userId) {
-      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized" });
+      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized", code: "unauthorized" });
       return;
     }
 
@@ -486,7 +488,7 @@ export default class AuthController {
     const userId = req.user?.id;
     const sessionId = parseInt(String(req.params.id), 10);
     if (!userId) {
-      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized" });
+      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized", code: "unauthorized" });
       return;
     }
 
@@ -514,7 +516,7 @@ export default class AuthController {
   static revokeOtherSessions = async (req: AuthRequest, res: Response) => {
     const userId = req.user?.id;
     if (!userId) {
-      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized" });
+      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized", code: "unauthorized" });
       return;
     }
 
@@ -530,7 +532,7 @@ export default class AuthController {
   static accountActivity = async (req: AuthRequest, res: Response) => {
     const userId = req.user?.id;
     if (!userId) {
-      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized" });
+      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized", code: "unauthorized" });
       return;
     }
     const before = parseInt(String(req.query.before || ""));
@@ -557,7 +559,7 @@ export default class AuthController {
       res.status(HttpStatusCodes.OK).send(await EmailVerificationService.confirm(req.body?.token));
     } catch (e: any) {
       if (e?.status) {
-        res.status(e.status).send({ message: e.message });
+        res.status(e.status).send({ message: e.message, ...(e.code ? { code: e.code } : {}) });
         return;
       }
       next(e);
@@ -571,7 +573,7 @@ export default class AuthController {
       res.status(HttpStatusCodes.OK).send({ ok: true });
     } catch (e: any) {
       if (e?.status) {
-        res.status(e.status).send({ message: e.message });
+        res.status(e.status).send({ message: e.message, ...(e.code ? { code: e.code } : {}) });
         return;
       }
       next(e);
@@ -589,7 +591,7 @@ export default class AuthController {
       if (!userId) {
         res
           .status(HttpStatusCodes.UNAUTHORIZED)
-          .send({ message: "Unauthorized" });
+          .send({ message: "Unauthorized", code: "unauthorized" });
         return;
       }
 
@@ -631,7 +633,7 @@ export default class AuthController {
     const q = String(req.query.q || "");
 
     if (!userId) {
-      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized" });
+      res.status(HttpStatusCodes.UNAUTHORIZED).send({ message: "Unauthorized", code: "unauthorized" });
       return;
     }
 

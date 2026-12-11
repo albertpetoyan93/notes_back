@@ -6,6 +6,7 @@ import sequelize from "../configs/DB/sequelize";
 import type { FeedBreach } from "./BreachFeedService";
 import BreachFeedService from "./BreachFeedService";
 import EmailService from "./EmailService";
+import { localeForUser } from "../util/locale";
 
 /**
  * Breach alerts, phase 3: an opt-in weekly email with the big breaches added since the last one.
@@ -67,8 +68,8 @@ class BreachDigestService {
   /** Daily job: send the digests that are due (a week since the last), up to DAILY_LIMIT. */
   async run(now = new Date()): Promise<{ due: number; sent: number; empty: number }> {
     if (!EmailService.isConfigured()) return { due: 0, sent: 0, empty: 0 };
-    const users = await sequelize.query<{ id: number; email: string; breachDigestAt: string | null }>(
-      `SELECT "id", "email", "breachDigestAt" FROM "users"
+    const users = await sequelize.query<{ id: number; email: string; locale: string | null; breachDigestAt: string | null }>(
+      `SELECT "id", "email", "locale", "breachDigestAt" FROM "users"
        WHERE "breachDigest" = TRUE AND "emailVerifiedAt" IS NOT NULL
          AND ("breachDigestAt" IS NULL OR "breachDigestAt" <= :due)
        ORDER BY "breachDigestAt" ASC NULLS FIRST
@@ -91,7 +92,12 @@ class BreachDigestService {
         continue;
       }
       try {
-        await EmailService.sendBreachDigest({ to: user.email, breaches, unsubscribeUrl: unsubscribeUrl(user.id) });
+        await EmailService.sendBreachDigest({
+          to: user.email,
+          breaches,
+          unsubscribeUrl: unsubscribeUrl(user.id),
+          locale: localeForUser(user),
+        });
       } catch (error) {
         // Probably the daily sending limit: stop here so account emails keep working.
         logger.err(`breach digest stopped after ${sent}: ${error}`);

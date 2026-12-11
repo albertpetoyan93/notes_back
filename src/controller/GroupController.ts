@@ -6,7 +6,7 @@ async function respond(res: Response, fallback: string, run: () => Promise<unkno
   try {
     res.json((await run()) ?? { ok: true });
   } catch (error: any) {
-    if (error instanceof GroupError) return res.status(error.status).json({ message: error.message });
+    if (error instanceof GroupError) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
     console.error(fallback, error);
     res.status(500).json({ message: fallback });
   }

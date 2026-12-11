@@ -12,6 +12,7 @@ import EmailService from "../EmailService";
 import SessionService from "../SessionService";
 import AdminActionService, { assertConfirmEmail, cleanReason } from "./AdminActionService";
 import StaffService from "./StaffService";
+import { localeForEmail } from "../../util/locale";
 
 export type Staff = NonNullable<StaffRequest["staff"]>;
 
@@ -34,7 +35,7 @@ export async function tellUser(user: { id: number; email: string }, what: string
     details: { what },
   });
   try {
-    await EmailService.sendSecurityNotice({ to: user.email, what });
+    await EmailService.sendSecurityNotice({ to: user.email, what, locale: await localeForEmail(user.email) });
   } catch (error) {
     logger.err(error, true);
   }

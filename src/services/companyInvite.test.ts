@@ -58,6 +58,28 @@ describe("CompanyService.invite: a single-use token sent by email", () => {
     expect(result.inviteLink).toBeUndefined();
   });
 
+  describe("the language of the invitation", () => {
+    const language = async (inviter: string | null, invited: { locale: string | null } | null) => {
+      vi.mocked(User.findByPk).mockResolvedValue({ id: 1, email: "boss@acme.com", locale: inviter, emailVerifiedAt: new Date("2026-01-01") } as never);
+      vi.mocked(User.findOne).mockResolvedValue(invited ? ({ id: 5, email: "sam@example.com", emailVerifiedAt: new Date("2026-01-01"), ...invited } as never) : (null as never));
+      vi.spyOn(CompanyMember, "create").mockImplementation(async (values: any) => ({ id: 9, ...values }) as never);
+      const send = vi.spyOn(EmailService, "sendCompanyInvite").mockResolvedValue(true as never);
+      await CompanyService.invite(7, 1, "sam@example.com", "member");
+      return (send.mock.calls[0][0] as any).locale;
+    };
+
+    // One invitation per test: the outer setup is spent by the first.
+    it.each([
+      ["the inviter's, when the person has no account yet", "fr", null, "fr"],
+      ["English, when neither has a language", null, null, "en"],
+      ["the person's own, whoever invites (French)", "en", { locale: "fr" }, "fr"],
+      ["the person's own, whoever invites (English)", "fr", { locale: "en" }, "en"],
+      ["English, for an account that never chose a language", "fr", { locale: null }, "en"],
+    ] as const)("is %s", async (_name, inviter, invited, expected) => {
+      expect(await language(inviter, invited as { locale: string | null } | null)).toBe(expected);
+    });
+  });
+
   it("gives the inviter the link to send themselves when email isn't set up", async () => {
     vi.spyOn(CompanyMember, "create").mockImplementation(async (values: any) => ({ id: 9, ...values }) as never);
     const send = vi.spyOn(EmailService, "sendCompanyInvite").mockResolvedValue(false as never);

@@ -31,6 +31,7 @@ export async function remindEndingTrials(now = new Date()) {
         planName: PLANS[subscription.plan].name,
         endsAt: new Date(subscription.trialEndsAt as Date),
         companyName: to.companyName,
+        locale: to.locale,
       });
       sent += 1;
     }
@@ -57,6 +58,7 @@ export async function expireTrials(now = new Date()) {
         to: to.email,
         planName: PLANS[subscription.plan].name,
         companyName: to.companyName,
+        locale: to.locale,
       }).catch(() => undefined);
     }
   }
@@ -89,6 +91,7 @@ export async function remindEndingComplimentary(now = new Date()) {
         planName: PLANS[subscription.plan].name,
         endsAt: new Date(subscription.currentPeriodEnd as Date),
         companyName: to.companyName,
+        locale: to.locale,
       }).catch(() => undefined);
       sent += 1;
     }
@@ -120,7 +123,7 @@ export async function expireComplimentary(now = new Date()) {
     if (subscription.companyId || (await paysAfter(subscription))) continue;
     const to = await recipient(subscription);
     if (to) {
-      await EmailService.sendComplimentaryEnded({ to: to.email, planName: PLANS[subscription.plan].name }).catch(
+      await EmailService.sendComplimentaryEnded({ to: to.email, planName: PLANS[subscription.plan].name, locale: to.locale }).catch(
         () => undefined
       );
     }
@@ -152,6 +155,7 @@ export async function remindRenewals(now = new Date()) {
         planName: PLANS[subscription.plan].name,
         companyName: to.companyName,
         renewsAt: periodEnd,
+        locale: to.locale,
       }).catch(() => undefined);
       sent += 1;
     }

@@ -16,6 +16,8 @@ import { userByEmail } from "../util/userByEmail";
  */
 
 export class E2EError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }
@@ -68,13 +70,13 @@ const checkSalt = (salt: unknown) => {
 /** A base64url secret of 32 bytes: the sign-in key or the recovery proof. */
 const checkSecret = (value: unknown, name: string) => {
   const text = String(value || "");
-  if (!B64URL.test(text) || text.length !== 43) throw new E2EError(`Bad ${name}.`);
+  if (!B64URL.test(text) || text.length !== 43) throw new E2EError(`Bad ${name}.`); // i18n-ignore: names a malformed field; only a buggy client sees it
   return text;
 };
 
 const checkWrapped = (value: unknown, name: string) => {
   const text = String(value || "");
-  if (!WRAPPED.test(text)) throw new E2EError(`Bad ${name}.`);
+  if (!WRAPPED.test(text)) throw new E2EError(`Bad ${name}.`); // i18n-ignore: names a malformed field; only a buggy client sees it
   return text;
 };
 

@@ -21,6 +21,8 @@ import User from "../models/User";
 import EntitlementService, { isLive } from "./EntitlementService";
 
 export class BillingError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(
     message: string,
     public status = 400,

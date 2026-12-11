@@ -9,6 +9,7 @@ import SessionService, {
   WEB_SESSION_HOUR_CHOICES,
 } from "../services/SessionService";
 import E2EAccountService from "../services/E2EAccountService";
+import { asLocale } from "../util/locale";
 
 type LockRequest = Request & {
   user?: { id: number; sessionId?: number; locked?: boolean };
@@ -137,10 +138,16 @@ export default class LockController {
         "extensionAutoLockMinutes"
       );
       const hasWebSession = Object.prototype.hasOwnProperty.call(req.body || {}, "webSessionHours");
-      if (!hasVault && !hasExtension && !hasWebSession) {
+      const hasLocale = Object.prototype.hasOwnProperty.call(req.body || {}, "locale");
+      if (!hasVault && !hasExtension && !hasWebSession && !hasLocale) {
         res.status(HttpStatusCodes.BAD_REQUEST).send({
-          message: "Send autoLockMinutes, extensionAutoLockMinutes and/or webSessionHours.",
+          message: "Send autoLockMinutes, extensionAutoLockMinutes, webSessionHours and/or locale.",
         });
+        return;
+      }
+      const locale = hasLocale ? asLocale(req.body.locale) : null;
+      if (hasLocale && !locale) {
+        res.status(HttpStatusCodes.BAD_REQUEST).send({ message: "Choose one of: en, fr." });
         return;
       }
       const webSessionHours = hasWebSession ? Number(req.body.webSessionHours) : undefined;
@@ -171,10 +178,11 @@ export default class LockController {
         return;
       }
 
-      const patch: { autoLockMinutes?: number; extensionAutoLockMinutes?: number; webSessionHours?: number } = {};
+      const patch: { autoLockMinutes?: number; extensionAutoLockMinutes?: number; webSessionHours?: number; locale?: string } = {};
       if (hasVault) patch.autoLockMinutes = vaultMinutes;
       if (hasExtension) patch.extensionAutoLockMinutes = extensionMinutes;
       if (hasWebSession) patch.webSessionHours = webSessionHours;
+      if (locale) patch.locale = locale;
       await user.update(patch);
 
       if (hasWebSession) {
@@ -198,6 +206,7 @@ export default class LockController {
         autoLockMinutes: user.autoLockMinutes,
         extensionAutoLockMinutes: user.extensionAutoLockMinutes,
         webSessionHours: user.webSessionHours,
+        locale: user.locale,
       });
     } catch (e) {
       next(e);

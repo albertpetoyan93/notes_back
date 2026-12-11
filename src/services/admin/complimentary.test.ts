@@ -81,7 +81,7 @@ beforeEach(() => {
   m.subscription.findAll.mockResolvedValue([] as never);
   m.subscription.create.mockImplementation(async (values: any) => ({ id: 11, ...values }) as never);
   m.subscription.update.mockResolvedValue([1] as never);
-  m.recipient.mockResolvedValue({ email: "user@example.test", companyName: null });
+  m.recipient.mockResolvedValue({ email: "user@example.test", companyName: null, locale: "en" });
   m.email.sendComplimentaryGiven.mockResolvedValue(undefined as never);
   m.email.sendComplimentaryEnded.mockResolvedValue(undefined as never);
   sync.mockResolvedValue({} as never);

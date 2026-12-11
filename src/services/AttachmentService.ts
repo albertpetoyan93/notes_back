@@ -30,6 +30,8 @@ const ENCRYPTED = /^e2e1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{20,2000}$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class AttachmentError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }

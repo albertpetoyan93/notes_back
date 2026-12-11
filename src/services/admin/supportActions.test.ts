@@ -149,6 +149,7 @@ describe("suspend", () => {
     expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({
       to: "user@example.test",
       what: "2keevo support suspended your account.",
+      locale: "en",
     });
   });
 
@@ -180,6 +181,7 @@ describe("unsuspend", () => {
     expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({
       to: "user@example.test",
       what: "2keevo support restored your account.",
+      locale: "en",
     });
   });
 });
@@ -204,6 +206,7 @@ describe("signOutAll", () => {
     expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({
       to: "user@example.test",
       what: "2keevo support signed you out on all devices.",
+      locale: "en",
     });
   });
 
@@ -294,10 +297,15 @@ describe("transferCompanyOwnership", () => {
       companyId: 7,
       details: { what: "2keevo support moved ownership of Acme to new@acme.test." },
     });
-    expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({ to: "new@acme.test", what: "2keevo support made you the owner of Acme." });
+    expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({
+      to: "new@acme.test",
+      what: "2keevo support made you the owner of Acme.",
+      locale: "en",
+    });
     expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({
       to: "old@acme.test",
       what: "2keevo support moved ownership of Acme to new@acme.test.",
+      locale: "en",
     });
   });
 });

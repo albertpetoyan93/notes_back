@@ -1,9 +1,16 @@
 import Notification from "../models/Notification";
 import { Op } from "sequelize";
+import { trNotice } from "../i18n/noticeWords";
+import { localeForUserId } from "../util/locale";
 
 class NotificationService {
+  /**
+   * `message` is the English sentence. It is stored in the language of the person who gets it
+   * (English when they chose none); old notices stay as they were written.
+   */
   async create(userId: number, message: string, noteId?: number) {
-    return Notification.create({ userId, message, noteId: noteId ?? null });
+    const text = trNotice(await localeForUserId(userId), message);
+    return Notification.create({ userId, message: text, noteId: noteId ?? null });
   }
 
   async list(userId: number) {

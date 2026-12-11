@@ -19,7 +19,8 @@ const MAX_ATTEMPTS = 5;
 const proofHash = (proof: string) => crypto.createHash("sha256").update(proof).digest("hex");
 
 export class SecretLinkError extends Error {
-  constructor(message: string, public status = 400) {
+  /** `body` is added to the answer, so clients can tell failures apart without reading the message. */
+  constructor(message: string, public status = 400, public body: { code?: string; triesLeft?: number } = {}) {
     super(message);
   }
 }
@@ -125,7 +126,7 @@ class SecretLinkService {
   /** What the public page needs before revealing. Doesn't use a view. */
   async peek(id: string) {
     const link = await SecretLink.findByPk(String(id).slice(0, 32));
-    if (!link || status(link) !== "active") throw new SecretLinkError(GONE, 404);
+    if (!link || status(link) !== "active") throw new SecretLinkError(GONE, 404, { code: "secret_gone" });
     return {
       expiresAt: link.expiresAt,
       viewsLeft: link.maxViews - link.viewCount,
@@ -158,18 +159,22 @@ class SecretLinkService {
       { replacements: { id: String(id).slice(0, 32) }, type: QueryTypes.SELECT }
     );
     const row = rows[0];
-    if (!row) throw new SecretLinkError(GONE, 404);
+    if (!row) throw new SecretLinkError(GONE, 404, { code: "secret_gone" });
     if (row.viewCount >= row.maxViews) {
       await SecretLink.update({ ciphertext: null }, { where: { id } });
     }
 
     const label = readLabel(row.label);
-    await NotificationService.create(
-      row.createdBy,
-      `Your one-time link${label ? ` "${label}"` : ""} was opened` +
-        (row.maxViews > 1 ? ` (${row.viewCount} of ${row.maxViews} views used).` : "."),
-      row.noteId ?? undefined
-    ).catch(() => undefined);
+    // Whole sentences, so each has its French (the notice is written in the owner's language).
+    const several = row.maxViews > 1;
+    const opened = label
+      ? several
+        ? `Your one-time link "${label}" was opened (${row.viewCount} of ${row.maxViews} views used).`
+        : `Your one-time link "${label}" was opened.`
+      : several
+        ? `Your one-time link was opened (${row.viewCount} of ${row.maxViews} views used).`
+        : "Your one-time link was opened.";
+    await NotificationService.create(row.createdBy, opened, row.noteId ?? undefined).catch(() => undefined);
 
     return {
       ciphertext: row.ciphertext,
@@ -198,10 +203,13 @@ class SecretLinkService {
     const failed = rows[0]?.failedAttempts ?? MAX_ATTEMPTS;
     if (failed >= MAX_ATTEMPTS) {
       await SecretLink.update({ ciphertext: null, revokedAt: new Date() }, { where: { id } });
-      throw new SecretLinkError("Too many wrong passphrases, so this link was destroyed. Ask the sender for a new one.", 404);
+      throw new SecretLinkError("Too many wrong passphrases, so this link was destroyed. Ask the sender for a new one.", 404, { code: "secret_destroyed" });
     }
     const left = MAX_ATTEMPTS - failed;
-    throw new SecretLinkError(`That passphrase isn't right. ${left} ${left === 1 ? "try" : "tries"} left.`, 403);
+    throw new SecretLinkError(left === 1 ? "That passphrase isn't right. 1 try left." : `That passphrase isn't right. ${left} tries left.`, 403, {
+      code: "secret_wrong_passphrase",
+      triesLeft: left,
+    });
   }
 
   // Expired links lose their content; long-gone ones are deleted.

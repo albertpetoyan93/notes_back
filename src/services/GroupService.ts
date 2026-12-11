@@ -22,6 +22,8 @@ import NotificationService from "./NotificationService";
  */
 
 export class GroupError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }

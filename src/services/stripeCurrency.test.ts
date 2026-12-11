@@ -57,7 +57,7 @@ describe("checkout page", () => {
     expect(params.currency).toBe("eur");
     expect(params.managed_payments).toEqual({ enabled: false });
     expect(params.consent_collection).toEqual({ terms_of_service: "required" });
-    expect(params.custom_text.terms_of_service_acceptance.message).toMatch(/right of withdrawal/);
+    expect(params.custom_text.terms_of_service_acceptance.message).toMatch(/withdraw within 14 days of my first payment and get a full refund/);
     expect(params.tax_id_collection).toEqual({ enabled: true });
     expect(params.automatic_tax).toEqual({ enabled: true });
     delete process.env.STRIPE_AUTOMATIC_TAX;

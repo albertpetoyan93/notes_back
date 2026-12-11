@@ -12,6 +12,7 @@ import EmailService from "../EmailService";
 import SessionService from "../SessionService";
 import AdminActionService, { assertConfirmEmail, cleanReason } from "./AdminActionService";
 import { actor, Staff, tellUser } from "./SupportActionService";
+import { localeForEmail } from "../../util/locale";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LINK_GONE = "This link has expired or was already used. Contact support for a new one.";
@@ -101,8 +102,8 @@ class SupportRequestService {
     const origin = EnvVars.FrontendOrigin || "http://localhost:5173";
     const link = `${origin}/auth/confirm-support?token=${encodeURIComponent(token)}`;
     // The request stands even if the email fails; support can cancel and ask again.
-    await quietly("Remove 2FA email", () =>
-      EmailService.sendRemoveTwoFactorConfirm({ to: user.email, link, expiresAt })
+    await quietly("Remove 2FA email", async () =>
+      EmailService.sendRemoveTwoFactorConfirm({ to: user.email, link, expiresAt, locale: await localeForEmail(user.email) })
     );
     return { id: request.id, expiresAt };
   }

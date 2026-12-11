@@ -5,6 +5,7 @@ import User from "../models/User";
 import { browserAndOs } from "../util/device";
 import EmailService from "./EmailService";
 import NotificationService from "./NotificationService";
+import { localeForUser } from "../util/locale";
 
 // A device seen in this window is a known device.
 const KNOWN_FOR_MS = 180 * 24 * 60 * 60 * 1000;
@@ -40,7 +41,7 @@ class SignInAlertService {
       );
       if (known) return;
 
-      const user = await User.findByPk(event.actorId, { attributes: ["id", "email"] });
+      const user = await User.findByPk(event.actorId, { attributes: ["id", "email", "locale"] });
       if (!user) return;
       const deviceName = device || "an unknown device";
       const details = (event.details || {}) as Record<string, unknown>;
@@ -52,8 +53,9 @@ class SignInAlertService {
 
       await NotificationService.create(
         user.id,
-        `New sign-in from ${deviceName}${event.ip ? ` (IP ${event.ip})` : ""}. ` +
-          "Not you? Change your password and sign out other devices in Security settings."
+        event.ip
+          ? `New sign-in from ${deviceName} (IP ${event.ip}). Not you? Change your password and sign out other devices in Security settings.`
+          : `New sign-in from ${deviceName}. Not you? Change your password and sign out other devices in Security settings.`
       );
       if (user.email) {
         await EmailService.sendNewSignIn({
@@ -62,6 +64,7 @@ class SignInAlertService {
           how,
           ip: event.ip || null,
           time: event.createdAt,
+          locale: localeForUser(user),
         }).catch((error) => logger.err(`New sign-in email failed: ${error}`));
       }
     } catch (error) {

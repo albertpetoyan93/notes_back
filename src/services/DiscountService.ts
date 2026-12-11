@@ -92,6 +92,7 @@ class DiscountService {
         companyName: company.name,
         approved,
         percent: DISCOUNT_PERCENT,
+        locale: to.locale,
       }).catch((error) => console.error("Could not email the discount decision:", error?.message || error));
     }
     return { ok: true };

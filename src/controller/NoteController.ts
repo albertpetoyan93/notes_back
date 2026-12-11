@@ -317,7 +317,7 @@ export default class NoteController {
     } catch (error: any) {
       if (isE2EAnswer(error)) return res.status(409).json(e2eConflictBody(error));
       if (error?.status >= 400 && error?.status < 500) {
-        return res.status(error.status).json({ message: error.message });
+        return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       }
       console.error("Error updating note:", error);
       res.status(500).json({ message: "Error updating note" });
@@ -615,7 +615,7 @@ export default class NoteController {
       res.json({ removed: result.removed, collections: result.collections });
     } catch (error: any) {
       if (error?.status) {
-        return res.status(error.status).json({ message: error.message });
+        return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       }
       console.error("Error leaving share:", error);
       res.status(500).json({ message: "Error removing the item" });

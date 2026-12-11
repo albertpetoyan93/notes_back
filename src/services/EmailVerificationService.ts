@@ -13,6 +13,7 @@ import Note from "../models/Note";
 import Subscription from "../models/Subscription";
 import User from "../models/User";
 import EmailService from "./EmailService";
+import { localeForUser } from "../util/locale";
 
 /**
  * Email verification (F15). An account proves it owns its address before the
@@ -66,7 +67,7 @@ class EmailVerificationService {
     // Sent in the background: a slow or unreachable mail server must never hold up
     // sign-up, where the account already exists by now. A failure is logged, and
     // "Send a new link" in the app tries again.
-    void EmailService.sendEmailConfirmation({ to: user.email, token }).catch((error) => logger.err(error, true));
+    void EmailService.sendEmailConfirmation({ to: user.email, token, locale: localeForUser(user) }).catch((error) => logger.err(error, true));
   }
 
   /** The token decides which account is confirmed, not who is signed in. */

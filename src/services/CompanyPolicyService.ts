@@ -21,6 +21,8 @@ export interface UserRules {
 }
 
 export class PolicyError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }
@@ -104,7 +106,7 @@ class CompanyPolicyService {
       }
       const value = Number(raw);
       if (!(POLICY_CHOICES[key] as readonly number[]).includes(value)) {
-        throw new PolicyError(`${key} must be one of ${POLICY_CHOICES[key].join(", ")}, or empty.`);
+        throw new PolicyError(`${key} must be one of ${POLICY_CHOICES[key].join(", ")}, or empty.`); // i18n-ignore: names a policy key; only a buggy client sees it
       }
       next[key] = value;
     }

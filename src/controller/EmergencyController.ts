@@ -7,7 +7,7 @@ async function respond(res: Response, fallback: string, run: () => Promise<unkno
   try {
     res.json((await run()) ?? { ok: true });
   } catch (error: any) {
-    if (error instanceof EmergencyError) return res.status(error.status).json({ message: error.message });
+    if (error instanceof EmergencyError) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
     if (error instanceof PlanLimitError) return res.status(error.status).json(planLimitBody(error));
     console.error(fallback, error);
     res.status(500).json({ message: fallback });

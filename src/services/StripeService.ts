@@ -14,6 +14,8 @@ import CompanyBilling, { recipient } from "./CompanyBilling";
 import EmailService from "./EmailService";
 import EntitlementService, { isLive } from "./EntitlementService";
 import PaymentService from "./PaymentService";
+import { consentText } from "../i18n/checkoutWords";
+import type { Locale } from "../util/locale";
 
 /**
  * Everything that talks to Stripe. Stripe charges, retries and keeps cards; 2keevo
@@ -141,7 +143,7 @@ class StripeService {
     if (this.prices.has(key)) return this.prices.get(key) as string;
     const found = await this.client().prices.list({ lookup_keys: [key], active: true, limit: 1 });
     const price = found.data[0];
-    if (!price) throw new BillingError(`The ${plan} ${interval}ly price isn't set up in Stripe.`, 503);
+    if (!price) throw new BillingError(`The ${plan} ${interval}ly price isn't set up in Stripe.`, 503); // i18n-ignore: setup error for the operator
     this.prices.set(key, price.id);
     return price.id;
   }
@@ -289,7 +291,11 @@ class StripeService {
   /* Checkout and the customer portal ------------------------------------------------ */
 
   /** A Stripe Checkout page for a paid plan. Returns the URL to send the person to. */
-  async checkout(userId: number, input: { plan: unknown; interval: unknown; companyId?: unknown; currency?: unknown }) {
+  async checkout(
+    userId: number,
+    input: { plan: unknown; interval: unknown; companyId?: unknown; currency?: unknown },
+    locale?: Locale
+  ) {
     const plan = input.plan as PlanId;
     const interval = input.interval as Interval;
     if (plan !== "premium" && plan !== "family" && plan !== "team") {
@@ -334,6 +340,8 @@ class StripeService {
     const tax = process.env.STRIPE_AUTOMATIC_TAX === "true";
     const site = (process.env.WEBSITE_URL || "https://2keevo.com").replace(/\/$/, "");
     const session = await this.client().checkout.sessions.create({
+      // French only when the person uses French; otherwise Stripe picks by their browser, as it always did.
+      ...(locale === "fr" ? { locale: "fr" as const } : {}),
       mode: "subscription",
       customer: await this.customerFor(owner),
       client_reference_id: "userId" in owner ? `user-${owner.userId}` : `company-${owner.companyId}`,
@@ -346,7 +354,8 @@ class StripeService {
       subscription_data: { metadata, ...(trialEnd ? { trial_end: trialEnd } : {}) },
       metadata,
       ...(discounted ? { discounts: [{ coupon: discountCoupon() }] } : { allow_promotion_codes: true }),
-      // EU consumers: the plan starts now, so they agree to give up the 14-day withdrawal right.
+      // EU consumers: they ask for the plan to start now and keep the 14-day withdrawal right
+      // (full refund within 14 days of the first payment). See i18n/checkoutWords.ts.
       // Stripe needs a Terms of Service URL in the account's public details for this. Only a
       // sandbox whose live account isn't activated yet (no public details) turns it off.
       ...(process.env.STRIPE_TERMS_CONSENT === "false"
@@ -354,11 +363,7 @@ class StripeService {
         : {
             consent_collection: { terms_of_service: "required" as const },
             custom_text: {
-              terms_of_service_acceptance: {
-                message:
-                  `I agree to the [Terms of Service](${site}/terms) and the [Subscription policy](${site}/subscription-policy), ` +
-                  "and I ask for my plan to start now. I understand that I lose my 14-day right of withdrawal once it starts.",
-              },
+              terms_of_service_acceptance: { message: consentText(locale, site) },
             },
           }),
       ...(tax
@@ -393,7 +398,7 @@ class StripeService {
   }
 
   /** Stripe's customer portal: card, invoices, billing details. */
-  async portal(userId: number, input: { companyId?: unknown }) {
+  async portal(userId: number, input: { companyId?: unknown }, locale?: Locale) {
     const owner = input.companyId
       ? await this.ownerFor(userId, "team", input.companyId)
       : ({ userId } as Owner);
@@ -403,6 +408,7 @@ class StripeService {
     const configs = await this.client().billingPortal.configurations.list({ limit: 100, active: true });
     const configuration = configs.data.find((config) => config.metadata?.app === "2keevo")?.id;
     const session = await this.client().billingPortal.sessions.create({
+      ...(locale === "fr" ? { locale: "fr" as const } : {}),
       customer,
       return_url: `${appUrl()}/settings/billing?for=${billingFor(owner)}`,
       ...(configuration ? { configuration } : {}),
@@ -668,7 +674,20 @@ class StripeService {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         if (session.mode === "subscription" && session.subscription) {
-          await this.syncSubscription(String(typeof session.subscription === "string" ? session.subscription : session.subscription.id));
+          const id = String(typeof session.subscription === "string" ? session.subscription : session.subscription.id);
+          await this.syncSubscription(id);
+          // The confirmation of the immediate start and the right of withdrawal (L221-13). Each
+          // Stripe event is processed once, so this goes out once per checkout.
+          const local = await Subscription.findOne({ where: { stripeSubscriptionId: id } });
+          const to = local ? await recipient(local) : null;
+          if (local && to) {
+            await EmailService.sendSubscriptionStarted({
+              to: to.email,
+              planName: PLANS[local.plan].name,
+              companyName: to.companyName,
+              locale: to.locale,
+            }).catch(() => undefined);
+          }
         }
         return;
       }
@@ -796,6 +815,7 @@ class StripeService {
           planName: PLANS[local.plan].name,
           companyName: to.companyName,
           graceEndsAt: new Date(local.graceEndsAt),
+          locale: to.locale,
         }).catch(() => undefined);
       }
       await local.update({ paymentFailedEmailedAt: new Date() });

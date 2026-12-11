@@ -16,6 +16,7 @@ import EmailService from "./EmailService";
 import EntitlementService, { PlanLimitError } from "./EntitlementService";
 import NoteService from "./NoteService";
 import NotificationService from "./NotificationService";
+import { localeForEmail, localeForUser, localeForUserId } from "../util/locale";
 
 /**
  * Emergency access (plans/vault-features.md, phase A).
@@ -48,6 +49,8 @@ const SEALED_STATUSES = ["confirmed", "requested", "granted"];
 const ITEMS_PER_PASS = 500;
 
 export class EmergencyError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }
@@ -167,7 +170,13 @@ class EmergencyAccessService {
 
     let emailSent = false;
     try {
-      emailSent = await EmailService.sendEmergencyInvite({ to: email, from: displayName(grantor), waitDays });
+      emailSent = await EmailService.sendEmergencyInvite({
+        to: email,
+        from: displayName(grantor),
+        waitDays,
+        // Their own language if they have an account; the person inviting them otherwise.
+        locale: await localeForEmail(email, await localeForUserId(grantorId)),
+      });
     } catch {
       // The invite still shows on their Emergency access page once they sign in.
     }
@@ -240,14 +249,19 @@ class EmergencyAccessService {
         : { status: "confirmed" }),
     });
     if (wasGranted) await this.askForNewKey(grantorId);
-    const contact = row.contactId ? await User.findByPk(row.contactId, { attributes: ["id", "email"] }) : null;
+    const contact = row.contactId ? await User.findByPk(row.contactId, { attributes: ["id", "email", "locale"] }) : null;
     const grantor = await User.findByPk(grantorId, { attributes: ["fullName", "username", "email"] });
     if (contact) {
       await NotificationService.create(
         contact.id,
         wasGranted ? `${displayName(grantor)} ended your emergency access.` : `${displayName(grantor)} refused your emergency access request.`
       );
-      await EmailService.sendEmergencyRefused({ to: contact.email, from: displayName(grantor), ended: wasGranted }).catch(() => undefined);
+      await EmailService.sendEmergencyRefused({
+        to: contact.email,
+        from: displayName(grantor),
+        ended: wasGranted,
+        locale: localeForUser(contact),
+      }).catch(() => undefined);
     }
     return { wasGranted };
   }
@@ -294,7 +308,7 @@ class EmergencyAccessService {
       );
     }
     await row.update({ status: "requested", requestedAt: new Date(), grantedAt: null, remindersSent: 0 });
-    const grantor = await User.findByPk(row.grantorId, { attributes: ["id", "email"] });
+    const grantor = await User.findByPk(row.grantorId, { attributes: ["id", "email", "locale"] });
     const contact = await User.findByPk(contactId, { attributes: ["fullName", "username", "email"] });
     const at = grantsAt(row) as Date;
     await NotificationService.create(
@@ -302,7 +316,13 @@ class EmergencyAccessService {
       `${displayName(contact)} asked for emergency access to your vault. They get it on ${day(at)} unless you refuse.`
     );
     if (grantor) {
-      await EmailService.sendEmergencyRequested({ to: grantor.email, from: displayName(contact), grantsAt: at, reminder: false }).catch(
+      await EmailService.sendEmergencyRequested({
+        to: grantor.email,
+        from: displayName(contact),
+        grantsAt: at,
+        reminder: false,
+        locale: localeForUser(grantor),
+      }).catch(
         () => undefined
       );
     }
@@ -662,10 +682,16 @@ class EmergencyAccessService {
       // Reminder 1 halfway (waits over 2 days), reminder 2 on the last day.
       const due = left <= DAY_MS ? 2 : left <= half && row.waitDays > 2 ? 1 : 0;
       if (due <= row.remindersSent) continue;
-      const grantor = await User.findByPk(row.grantorId, { attributes: ["email"] });
+      const grantor = await User.findByPk(row.grantorId, { attributes: ["email", "locale"] });
       const contact = row.contactId ? await User.findByPk(row.contactId, { attributes: ["fullName", "username", "email"] }) : null;
       if (grantor) {
-        await EmailService.sendEmergencyRequested({ to: grantor.email, from: displayName(contact), grantsAt: at, reminder: true }).catch(
+        await EmailService.sendEmergencyRequested({
+          to: grantor.email,
+          from: displayName(contact),
+          grantsAt: at,
+          reminder: true,
+          locale: localeForUser(grantor),
+        }).catch(
           () => undefined
         );
       }
@@ -682,15 +708,15 @@ class EmergencyAccessService {
       { where: { id: row.id, status: "requested" } }
     );
     if (!updated) return;
-    const grantor = await User.findByPk(row.grantorId, { attributes: ["id", "email", "fullName", "username"] });
-    const contact = row.contactId ? await User.findByPk(row.contactId, { attributes: ["id", "email", "fullName", "username"] }) : null;
+    const grantor = await User.findByPk(row.grantorId, { attributes: ["id", "email", "fullName", "username", "locale"] });
+    const contact = row.contactId ? await User.findByPk(row.contactId, { attributes: ["id", "email", "fullName", "username", "locale"] }) : null;
     if (contact) {
       await NotificationService.create(contact.id, `You now have emergency access to ${displayName(grantor)}'s vault.`);
-      await EmailService.sendEmergencyGranted({ to: contact.email, from: displayName(grantor) }).catch(() => undefined);
+      await EmailService.sendEmergencyGranted({ to: contact.email, from: displayName(grantor), locale: localeForUser(contact) }).catch(() => undefined);
     }
     if (grantor) {
       await NotificationService.create(grantor.id, `${displayName(contact)} now has emergency access to your vault.`);
-      await EmailService.sendEmergencyGrantedOwner({ to: grantor.email, contact: displayName(contact) }).catch(() => undefined);
+      await EmailService.sendEmergencyGrantedOwner({ to: grantor.email, contact: displayName(contact), locale: localeForUser(grantor) }).catch(() => undefined);
     }
   }
 

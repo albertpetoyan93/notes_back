@@ -495,11 +495,14 @@ class CollectionService {
       details: { permission, ...(via ? { via } : {}) },
     });
     const me = await User.findByPk(userId, { attributes: ["email"] });
-    const how = via ? ` (through ${via})` : "";
+    const who = me?.email || "An admin";
+    const level = permission === "edit" ? "edit" : "view";
     for (const managerId of await this.otherManagers(companyId, collectionId, userId)) {
       await NotificationService.create(
         managerId,
-        `${me?.email || "An admin"} gave themselves ${permission === "edit" ? "edit" : "view"} access to a vault you manage${how}. Your 2keevo hands them its key.`
+        via
+          ? `${who} gave themselves ${level} access to a vault you manage (through ${via}). Your 2keevo hands them its key.`
+          : `${who} gave themselves ${level} access to a vault you manage. Your 2keevo hands them its key.`
       ).catch(() => undefined);
     }
   }
@@ -834,6 +837,7 @@ class CollectionService {
         if (!rest.some((item) => item.companyId)) {
           throw Object.assign(new Error("A company item stays in the company. Copy it to your personal vault instead."), {
             status: 409,
+            code: "blocked_leave_company",
           });
         }
         // Still in two companies (or mixed): removing one is a step towards one owner, so it is allowed.

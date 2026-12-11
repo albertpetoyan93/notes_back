@@ -1,0 +1,947 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`English emails stay exactly as they are > accountResetLink 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">We received a request to reset your 2keevo password.</p>
+<p style="margin:0 0 16px;">Your account uses a master password (end-to-end encryption). 2keevo can't read your vault, so it can't reset it for you. Your company can't either.</p>
+<p style="margin:0 0 16px;"><a href="https://app.2keevo.com/auth/recover" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Use your recovery key</a> (nothing is lost)</p>
+<p style="margin:0 0 16px;">Lost your recovery key too? This link resets your account: you choose a new master password, your <strong>personal items are deleted for good</strong>, and your company access comes back from your company. It works once, for 1 hour.</p>
+<p style="margin:0 0 16px;"><a href="https://app.2keevo.com/auth/reset-account?token=a%20b">Reset my account</a></p>
+<p style="margin:0;color:#6b7280;font-size:13px;">If you did not ask for this, ignore this email. Nothing has changed.</p>
+</div>",
+  "subject": "About resetting your 2keevo master password",
+  "text": "We received a request to reset your 2keevo password.
+
+Your account uses a master password (end-to-end encryption). 2keevo can't read your vault, so it can't reset it for you. Your company can't either.
+
+If you have your recovery key, use it: nothing is lost. https://app.2keevo.com/auth/recover
+
+Lost your recovery key too? This link resets your account: you choose a new master password, your personal items are deleted for good, and your company access comes back from your company. It works once, for 1 hour:
+https://app.2keevo.com/auth/reset-account?token=a%20b
+
+If you did not ask for this, ignore this email. Nothing has changed.",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > announcement 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "headers": {
+    "List-Unsubscribe": "<https://x/u?t=1>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 12px;">Hi,</p>
+<p style="margin:0 0 12px;">2keevo now warns you when a website you have a login on reports a data breach.</p>
+<ul style="margin:0 0 16px;padding-left:20px;"><li style="margin:0 0 6px;">A banner in your vault and a &quot;Site breached&quot; label on that login.</li><li style="margin:0 0 6px;">A note from the browser extension when you open the site.</li><li style="margin:0 0 6px;">One tap makes a strong new password.</li></ul>
+<p style="margin:0 0 16px;">It's free on every plan. Your vault compares Have I Been Pwned's public list of breached websites with your logins on your device, so we never learn which sites you use.</p>
+<p style="margin:0 0 20px;"><a href="https://app.2keevo.com/?health=1" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open my vault</a></p>
+<p style="margin:0 0 12px;">Want an email when big websites are breached? Turn it on in Settings › Security (at most once a week). <a href="https://app.2keevo.com/settings/security">Settings › Security</a></p>
+<p style="margin:0 0 16px;">Check any password for leaks, free and private: <a href="https://2keevo.com/password-leak-check">2keevo.com/password-leak-check</a></p>
+<p style="margin:0 0 20px;">The 2keevo team</p>
+<p style="margin:0;color:#6b7280;font-size:12px;">You're getting this because you have a 2keevo account. <a href="https://x/u?t=1" style="color:#6b7280;">No more product news</a>.</p>
+</div>",
+  "subject": "New in 2keevo: free breach alerts",
+  "text": "Hi,
+
+2keevo now warns you when a website you have a login on reports a data breach.
+
+- A banner in your vault and a "Site breached" label on that login.
+- A note from the browser extension when you open the site.
+- One tap makes a strong new password.
+
+It's free on every plan. Your vault compares Have I Been Pwned's public list of breached websites with your logins on your device, so we never learn which sites you use.
+
+Open your vault: https://app.2keevo.com/?health=1
+
+Want an email when big websites are breached? Turn it on in Settings › Security (at most once a week). https://app.2keevo.com/settings/security
+
+Check any password for leaks, free and private: https://2keevo.com/password-leak-check
+
+The 2keevo team
+
+Don't want product news? https://x/u?t=1",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > breachDigestMany 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "headers": {
+    "List-Unsubscribe": "<https://x/u?t=1>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 12px;">Big websites that reported a breach this week:</p>
+<ul style="margin:0 0 16px;padding-left:20px;"><li style="margin:0 0 6px;">Acme, acme.com (2026-11-30): 1,234,567 accounts, passwords and account details</li><li style="margin:0 0 6px;">Beta, beta.io: 80 accounts, account details</li></ul>
+<p style="margin:0 0 16px;">Open 2keevo to see if any of your logins are affected. Your vault checks this on your device, so we don't know which sites you use.</p>
+<p style="margin:0 0 20px;"><a href="https://app.2keevo.com/?health=1" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Check my vault</a></p>
+<p style="margin:0;color:#6b7280;font-size:12px;">Breach data from Have I Been Pwned. <a href="https://x/u?t=1" style="color:#6b7280;">Stop these emails</a>.</p>
+</div>",
+  "subject": "Breach alerts: 2 sites this week",
+  "text": "Big websites that reported a breach this week:
+
+- Acme, acme.com (2026-11-30): 1,234,567 accounts, passwords and account details
+- Beta, beta.io: 80 accounts, account details
+
+Open 2keevo to see if any of your logins are affected. Your vault checks this on your device, so we don't know which sites you use.
+
+https://app.2keevo.com/?health=1
+
+Breach data from Have I Been Pwned.
+Stop these emails: https://x/u?t=1",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > breachDigestOne 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "headers": {
+    "List-Unsubscribe": "<https://x/u?t=1&a=2>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 12px;">A big website reported a breach this week:</p>
+<ul style="margin:0 0 16px;padding-left:20px;"><li style="margin:0 0 6px;">Acme, acme.com (2026-11-30): 1,234,567 accounts, passwords and account details</li></ul>
+<p style="margin:0 0 16px;">Open 2keevo to see if any of your logins are affected. Your vault checks this on your device, so we don't know which sites you use.</p>
+<p style="margin:0 0 20px;"><a href="https://app.2keevo.com/?health=1" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Check my vault</a></p>
+<p style="margin:0;color:#6b7280;font-size:12px;">Breach data from Have I Been Pwned. <a href="https://x/u?t=1&amp;a=2" style="color:#6b7280;">Stop these emails</a>.</p>
+</div>",
+  "subject": "Breach alert: Acme",
+  "text": "A big website reported a breach this week:
+
+- Acme, acme.com (2026-11-30): 1,234,567 accounts, passwords and account details
+
+Open 2keevo to see if any of your logins are affected. Your vault checks this on your device, so we don't know which sites you use.
+
+https://app.2keevo.com/?health=1
+
+Breach data from Have I Been Pwned.
+Stop these emails: https://x/u?t=1&a=2",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > companyInvite 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">You have been invited to join <strong>Acme &amp; Co</strong> on 2keevo.</p>
+<p style="margin:0 0 16px;">Click below to accept the invitation and access your workspace.</p>
+<p style="margin:0 0 20px;"><a href="https://app.2keevo.com/invite?company=7&amp;token=tok%20en" style="display:inline-block;background:#1677ff;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open Invite</a></p>
+<p style="margin:0;color:#6b7280;font-size:13px;">Note: This invitation will expire in 14 days. If you don't have a 2keevo account yet, please sign up using this email address first.</p>
+</div>",
+  "subject": "Invitation to join Acme & Co on 2keevo",
+  "text": "You have been invited to join Acme & Co on 2keevo.
+
+Click below to accept the invitation and access your workspace.
+
+https://app.2keevo.com/invite?company=7&token=tok%20en
+
+Note: This invitation will expire in 14 days. If you don't have a 2keevo account yet, please sign up using this email address first.",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > companyInviteNoName 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">You have been invited to join <strong>A Company</strong> on 2keevo.</p>
+<p style="margin:0 0 16px;">Click below to accept the invitation and access your workspace.</p>
+<p style="margin:0 0 20px;"><a href="https://app.2keevo.com/invite?company=7&amp;token=t" style="display:inline-block;background:#1677ff;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open Invite</a></p>
+<p style="margin:0;color:#6b7280;font-size:13px;">Note: This invitation will expire in 14 days. If you don't have a 2keevo account yet, please sign up using this email address first.</p>
+</div>",
+  "subject": "Invitation to join A Company on 2keevo",
+  "text": "You have been invited to join A Company on 2keevo.
+
+Click below to accept the invitation and access your workspace.
+
+https://app.2keevo.com/invite?company=7&token=t
+
+Note: This invitation will expire in 14 days. If you don't have a 2keevo account yet, please sign up using this email address first.",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > companySuspended 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme no longer has a Team plan, so the company is suspended. Its items are hidden from members but kept, and everyone's personal vaults are untouched.</p>
+<p style="margin:0 0 16px;">As the owner you can still export the company's items. Subscribe to Team to reopen the company exactly as it was.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Reopen the company</a></p>
+</div>",
+  "subject": "Acme is suspended on 2keevo",
+  "text": "Acme no longer has a Team plan, so the company is suspended. Its items are hidden from members but kept, and everyone's personal vaults are untouched.
+
+As the owner you can still export the company's items. Subscribe to Team to reopen the company exactly as it was.
+
+Reopen the company: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > companyTrialStarted 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Companies on 2keevo are part of the Team plan now. Acme gets a free 14-day Team trial: nothing is charged and nothing changes for your members.</p>
+<p style="margin:0 0 16px;">To keep the company open after December 9, 2026, subscribe to Team. Only members who accepted their invitation are billed, with a minimum of 2.</p>
+<p style="margin:0 0 16px;">If the trial ends unpaid, the company is suspended: its items are hidden but kept, everyone's personal vaults are untouched, and you can still export the company's items.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Subscribe to Team</a></p>
+</div>",
+  "subject": "Acme has a free Team trial until December 9, 2026",
+  "text": "Companies on 2keevo are part of the Team plan now. Acme gets a free 14-day Team trial: nothing is charged and nothing changes for your members.
+
+To keep the company open after December 9, 2026, subscribe to Team. Only members who accepted their invitation are billed, with a minimum of 2.
+
+If the trial ends unpaid, the company is suspended: its items are hidden but kept, everyone's personal vaults are untouched, and you can still export the company's items.
+
+Subscribe to Team: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > complimentaryEnded 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your free Premium on 2keevo has ended, and the account is on the Free plan now.</p>
+<p style="margin:0 0 16px;">Nothing was deleted. Collections and shares over the Free limits keep working; you just can't add new ones.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">See plans</a></p>
+</div>",
+  "subject": "Your free Premium has ended",
+  "text": "Your free Premium on 2keevo has ended, and the account is on the Free plan now.
+
+Nothing was deleted. Collections and shares over the Free limits keep working; you just can't add new ones.
+
+See plans: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > complimentaryEnding 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your free Premium on 2keevo ends on December 9, 2026.</p>
+<p style="margin:0 0 16px;">Subscribe to keep it. If you don't, the account moves to the Free plan and every item stays where it is.</p>
+<p style="margin:0 0 16px;">Subscribe now and the first payment waits until the free period ends.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Keep Premium</a></p>
+</div>",
+  "subject": "Your free Premium ends on December 9, 2026",
+  "text": "Your free Premium on 2keevo ends on December 9, 2026.
+
+Subscribe to keep it. If you don't, the account moves to the Free plan and every item stays where it is.
+
+Subscribe now and the first payment waits until the free period ends.
+
+Keep Premium: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > complimentaryEndingCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme's free Team on 2keevo ends on December 9, 2026.</p>
+<p style="margin:0 0 16px;">Subscribe to Team to keep the company open. If no one does, it's suspended: items are hidden but kept.</p>
+<p style="margin:0 0 16px;">Subscribe now and the first payment waits until the free period ends.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Keep Team</a></p>
+</div>",
+  "subject": "Acme's free Team ends on December 9, 2026",
+  "text": "Acme's free Team on 2keevo ends on December 9, 2026.
+
+Subscribe to Team to keep the company open. If no one does, it's suspended: items are hidden but kept.
+
+Subscribe now and the first payment waits until the free period ends.
+
+Keep Team: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > complimentaryGiven 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Good news: the 2keevo team gave you Premium for free until December 9, 2026.</p>
+<p style="margin:0 0 16px;">There's nothing to pay and no card is needed. Every paid feature is on now.</p>
+<p style="margin:0 0 16px;">We'll remind you a week before it ends. After that the account moves to the Free plan, and nothing is deleted.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">See your plan</a></p>
+</div>",
+  "subject": "You have Premium free until December 9, 2026",
+  "text": "Good news: the 2keevo team gave you Premium for free until December 9, 2026.
+
+There's nothing to pay and no card is needed. Every paid feature is on now.
+
+We'll remind you a week before it ends. After that the account moves to the Free plan, and nothing is deleted.
+
+See your plan: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > complimentaryGivenCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Good news: the 2keevo team gave Acme Team for free until December 9, 2026.</p>
+<p style="margin:0 0 16px;">There's nothing to pay and no card is needed. Every paid feature is on now.</p>
+<p style="margin:0 0 16px;">We'll remind you a week before it ends. To keep the company open after that, subscribe to Team.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">See your plan</a></p>
+</div>",
+  "subject": "Acme has Team free until December 9, 2026",
+  "text": "Good news: the 2keevo team gave Acme Team for free until December 9, 2026.
+
+There's nothing to pay and no card is needed. Every paid feature is on now.
+
+We'll remind you a week before it ends. To keep the company open after that, subscribe to Team.
+
+See your plan: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > discountApproved 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your request was approved: Acme gets 40% off Team for as long as it stays on Team.</p>
+<p style="margin:0 0 16px;">If the company already pays, the discount applies from the next invoice. Otherwise it's taken off when you subscribe.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open Billing</a></p>
+</div>",
+  "subject": "Acme now has 40% off Team",
+  "text": "Your request was approved: Acme gets 40% off Team for as long as it stays on Team.
+
+If the company already pays, the discount applies from the next invoice. Otherwise it's taken off when you subscribe.
+
+Open Billing: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > discountDeclined 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">We couldn't approve the nonprofit or school discount for Acme.</p>
+<p style="margin:0 0 16px;">If you think we got it wrong, send the request again from Billing, with a link that shows the organization's status.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open Billing</a></p>
+</div>",
+  "subject": "About Acme's discount request",
+  "text": "We couldn't approve the nonprofit or school discount for Acme.
+
+If you think we got it wrong, send the request again from Billing, with a link that shows the organization's status.
+
+Open Billing: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > discountRequested 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme asked for the nonprofit discount, as Acme Foundation.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/admin" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Review it</a></p>
+</div>",
+  "subject": "Discount request: Acme",
+  "text": "Acme asked for the nonprofit discount, as Acme Foundation.
+
+Review it: https://app.2keevo.com/admin",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emailConfirmation 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Confirm this email address for your 2keevo account. Until you do, you can't receive invites or shares sent to it. Please confirm within 7 days: an unconfirmed account with nothing in it is removed after that.</p>
+<p style="margin:0 0 20px;"><a href="https://app.2keevo.com/auth/confirm-email?token=a%20b" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Confirm my email</a></p>
+<p style="margin:0;color:#6b7280;font-size:13px;">The link works once, for 24 hours. If you didn't sign up, ignore this email: the account is removed after 7 days.</p>
+</div>",
+  "subject": "Confirm your email for 2keevo",
+  "text": "Confirm this email address for your 2keevo account. Until you do, you can't receive invites or shares sent to it. Please confirm within 7 days: an unconfirmed account with nothing in it is removed after that.
+
+https://app.2keevo.com/auth/confirm-email?token=a%20b
+
+The link works once, for 24 hours. If you didn't sign up, ignore this email: the account is removed after 7 days.",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyEnded 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Olga ended your access to their 2keevo vault. You're still their emergency contact and can ask again.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Emergency access</a></p>
+</div>",
+  "subject": "Olga ended your emergency access",
+  "text": "Olga ended your access to their 2keevo vault. You're still their emergency contact and can ask again.
+
+Emergency access: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyGranted 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">You can now read Olga's personal 2keevo vault. Open it from the Emergency access page.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open the vault</a></p>
+</div>",
+  "subject": "You now have emergency access to Olga's vault",
+  "text": "You can now read Olga's personal 2keevo vault. Open it from the Emergency access page.
+
+Open the vault: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyGrantedOwner 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">The waiting time ended, so Pavel can now read your personal 2keevo vault.</p>
+<p style="margin:0 0 16px;">If this is a mistake, end their access on the Emergency access page. It stops at once.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Emergency access</a></p>
+</div>",
+  "subject": "Pavel now has emergency access to your vault",
+  "text": "The waiting time ended, so Pavel can now read your personal 2keevo vault.
+
+If this is a mistake, end their access on the Emergency access page. It stops at once.
+
+Emergency access: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyInvite 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Olga would like you to be able to reach their 2keevo vault if something happens to them.</p>
+<p style="margin:0 0 16px;">If you ever ask for access, Olga has 7 days to refuse. After that you can read their personal vault, but not change it.</p>
+<p style="margin:0 0 16px;">If you don't have a 2keevo account yet, sign up with this email address first, then accept on the Emergency access page.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open the invitation</a></p>
+</div>",
+  "subject": "Olga asked you to be their emergency contact on 2keevo",
+  "text": "Olga would like you to be able to reach their 2keevo vault if something happens to them.
+
+If you ever ask for access, Olga has 7 days to refuse. After that you can read their personal vault, but not change it.
+
+If you don't have a 2keevo account yet, sign up with this email address first, then accept on the Emergency access page.
+
+Open the invitation: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyInviteOneDay 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Olga would like you to be able to reach their 2keevo vault if something happens to them.</p>
+<p style="margin:0 0 16px;">If you ever ask for access, Olga has 1 day to refuse. After that you can read their personal vault, but not change it.</p>
+<p style="margin:0 0 16px;">If you don't have a 2keevo account yet, sign up with this email address first, then accept on the Emergency access page.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open the invitation</a></p>
+</div>",
+  "subject": "Olga asked you to be their emergency contact on 2keevo",
+  "text": "Olga would like you to be able to reach their 2keevo vault if something happens to them.
+
+If you ever ask for access, Olga has 1 day to refuse. After that you can read their personal vault, but not change it.
+
+If you don't have a 2keevo account yet, sign up with this email address first, then accept on the Emergency access page.
+
+Open the invitation: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyRefused 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Olga refused your request for access to their 2keevo vault. You're still their emergency contact.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Emergency access</a></p>
+</div>",
+  "subject": "Olga refused your emergency access request",
+  "text": "Olga refused your request for access to their 2keevo vault. You're still their emergency contact.
+
+Emergency access: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyRequested 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Pavel, your emergency contact, asked for access to your 2keevo vault.</p>
+<p style="margin:0 0 16px;">If you do nothing, they can read your personal vault from December 9, 2026. If you didn't expect this, refuse the request now.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Review the request</a></p>
+</div>",
+  "subject": "Pavel asked for emergency access to your vault",
+  "text": "Pavel, your emergency contact, asked for access to your 2keevo vault.
+
+If you do nothing, they can read your personal vault from December 9, 2026. If you didn't expect this, refuse the request now.
+
+Review the request: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > emergencyRequestedReminder 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Pavel, your emergency contact, asked for access to your 2keevo vault.</p>
+<p style="margin:0 0 16px;">If you do nothing, they can read your personal vault from December 9, 2026. If you didn't expect this, refuse the request now.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/emergency" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Review the request</a></p>
+</div>",
+  "subject": "Reminder: Pavel asked for emergency access to your vault",
+  "text": "Pavel, your emergency contact, asked for access to your 2keevo vault.
+
+If you do nothing, they can read your personal vault from December 9, 2026. If you didn't expect this, refuse the request now.
+
+Review the request: https://app.2keevo.com/emergency",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > familyInvite 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Olga invited you to join their Family plan on 2keevo. You get Premium, your own private vault, and a collection shared with the family.</p>
+<p style="margin:0 0 16px;">Your vault stays private: the organizer can't see your items, only what you put in the family collection.</p>
+<p style="margin:0 0 16px;">The invitation expires in 14 days. If you don't have a 2keevo account yet, sign up with this email address first.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open the invitation</a></p>
+</div>",
+  "subject": "Olga invited you to their 2keevo Family",
+  "text": "Olga invited you to join their Family plan on 2keevo. You get Premium, your own private vault, and a collection shared with the family.
+
+Your vault stays private: the organizer can't see your items, only what you put in the family collection.
+
+The invitation expires in 14 days. If you don't have a 2keevo account yet, sign up with this email address first.
+
+Open the invitation: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > masterPasswordHelp 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">We received a request to reset your 2keevo password.</p>
+<p style="margin:0 0 16px;">Your account uses a master password (end-to-end encryption). 2keevo can't read your vault, so it can't be reset by email.</p>
+<p style="margin:0 0 16px;"><a href="https://app.2keevo.com/auth/recover" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Use your recovery key</a></p>
+<p style="margin:0 0 16px;">Your company can't reset it either: your recovery key is the only way back.</p>
+<p style="margin:0;color:#6b7280;font-size:13px;">If you did not ask for this, you can ignore this email. Nothing has changed.</p>
+</div>",
+  "subject": "About resetting your 2keevo master password",
+  "text": "We received a request to reset your 2keevo password.
+
+Your account uses a master password (end-to-end encryption). 2keevo can't read your vault, so it can't be reset by email.
+
+Use your recovery key: https://app.2keevo.com/auth/recover
+Your company can't reset it either: your recovery key is the only way back.
+
+If you did not ask for this, you can ignore this email. Nothing has changed.",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > newSignIn 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your 2keevo account was just signed in from a device it hasn't seen before.</p>
+<table style="margin:0 0 16px;border-collapse:collapse;font-size:14px;"><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">Device</td><td style="padding:2px 0;">Chrome on &lt;Mac&gt;</td></tr><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">How</td><td style="padding:2px 0;">with a passkey</td></tr><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">When</td><td style="padding:2px 0;">9 Dec 2026, 14:30 UTC</td></tr><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">IP address</td><td style="padding:2px 0;">1.2.3.4</td></tr></table>
+<p style="margin:0 0 16px;">If this was you, there is nothing to do. If it wasn't, change your password and sign out the other devices.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/security" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Security settings</a></p>
+</div>",
+  "subject": "New sign-in to 2keevo from Chrome on <Mac>",
+  "text": "Your 2keevo account was just signed in from a device it hasn't seen before.
+
+Device: Chrome on <Mac>
+How: with a passkey
+When: 9 Dec 2026, 14:30 UTC
+IP address: 1.2.3.4
+
+If this was you, there is nothing to do.
+If it wasn't, change your password and sign out the other devices:
+
+https://app.2keevo.com/settings/security",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > newSignInNoIp 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your 2keevo account was just signed in from a device it hasn't seen before.</p>
+<table style="margin:0 0 16px;border-collapse:collapse;font-size:14px;"><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">Device</td><td style="padding:2px 0;">Firefox</td></tr><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">How</td><td style="padding:2px 0;">with your password</td></tr><tr><td style="padding:2px 16px 2px 0;color:#6b7280;">When</td><td style="padding:2px 0;">9 Dec 2026, 14:30 UTC</td></tr></table>
+<p style="margin:0 0 16px;">If this was you, there is nothing to do. If it wasn't, change your password and sign out the other devices.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/security" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Security settings</a></p>
+</div>",
+  "subject": "New sign-in to 2keevo from Firefox",
+  "text": "Your 2keevo account was just signed in from a device it hasn't seen before.
+
+Device: Firefox
+How: with your password
+When: 9 Dec 2026, 14:30 UTC
+
+If this was you, there is nothing to do.
+If it wasn't, change your password and sign out the other devices:
+
+https://app.2keevo.com/settings/security",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > noteShare 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;"><strong>Wi-Fi &lt;home&gt;</strong> has been shared with you on 2keevo.</p>
+<p style="margin:0 0 16px;">Click below to open it.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/company/3" style="display:inline-block;background:#1677ff;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open Note</a></p>
+</div>",
+  "subject": "A note was shared with you on 2keevo",
+  "text": ""Wi-Fi <home>" has been shared with you on 2keevo.
+
+Click below to open it.
+
+https://app.2keevo.com/company/3",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > noteShareUntitled 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;"><strong>An item</strong> has been shared with you on 2keevo.</p>
+<p style="margin:0 0 16px;">Click below to open it.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/notes" style="display:inline-block;background:#1677ff;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Open Note</a></p>
+</div>",
+  "subject": "A note was shared with you on 2keevo",
+  "text": "An item has been shared with you on 2keevo.
+
+Click below to open it.
+
+https://app.2keevo.com/notes",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > paymentFailed 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">The latest payment for your Premium plan on 2keevo didn't go through. Stripe will try again over the next days.</p>
+<p style="margin:0 0 16px;">Everything keeps working until December 9, 2026. If no payment goes through by then, the account moves to the Free plan (nothing is deleted).</p>
+<p style="margin:0 0 16px;">Updating the card usually fixes it.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Update payment method</a></p>
+</div>",
+  "subject": "Payment failed for your Premium plan",
+  "text": "The latest payment for your Premium plan on 2keevo didn't go through. Stripe will try again over the next days.
+
+Everything keeps working until December 9, 2026. If no payment goes through by then, the account moves to the Free plan (nothing is deleted).
+
+Updating the card usually fixes it.
+
+Update payment method: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > paymentFailedCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">The latest payment for Acme's Team plan on 2keevo didn't go through. Stripe will try again over the next days.</p>
+<p style="margin:0 0 16px;">Everything keeps working until December 9, 2026. If no payment goes through by then, the company is suspended (its items are hidden but kept).</p>
+<p style="margin:0 0 16px;">Updating the card usually fixes it.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Update payment method</a></p>
+</div>",
+  "subject": "Payment failed for Acme's Team plan",
+  "text": "The latest payment for Acme's Team plan on 2keevo didn't go through. Stripe will try again over the next days.
+
+Everything keeps working until December 9, 2026. If no payment goes through by then, the company is suspended (its items are hidden but kept).
+
+Updating the card usually fixes it.
+
+Update payment method: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > removalWarning 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme has been suspended on 2keevo without a Team plan. After December 9, 2026, the company and its items may be removed for good.</p>
+<p style="margin:0 0 16px;">Members' personal vaults are never removed. To keep the company's items, subscribe to Team or export them before that date.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Keep the company</a></p>
+</div>",
+  "subject": "Acme's items may be removed on December 9, 2026",
+  "text": "Acme has been suspended on 2keevo without a Team plan. After December 9, 2026, the company and its items may be removed for good.
+
+Members' personal vaults are never removed. To keep the company's items, subscribe to Team or export them before that date.
+
+Keep the company: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > removalWarningFinal 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme has been suspended on 2keevo without a Team plan. After December 9, 2026, the company and its items may be removed for good.</p>
+<p style="margin:0 0 16px;">Members' personal vaults are never removed. To keep the company's items, subscribe to Team or export them before that date.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Keep the company</a></p>
+</div>",
+  "subject": "Final warning: Acme's items may be removed on December 9, 2026",
+  "text": "Acme has been suspended on 2keevo without a Team plan. After December 9, 2026, the company and its items may be removed for good.
+
+Members' personal vaults are never removed. To keep the company's items, subscribe to Team or export them before that date.
+
+Keep the company: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > removeTwoFactor 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">2keevo support asked to turn off two-step sign-in for your account.</p>
+<p style="margin:0 0 16px;">To turn it off, open the link below and confirm. You'll be signed out on every device. The link is valid for 24 hours (until 9 Dec 2026, 14:30 UTC).</p>
+<p style="margin:0 0 20px;"><a href="https://x/c?t=1&amp;b=2" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Review the request</a></p>
+<p style="margin:0;color:#6b7280;font-size:13px;">If you didn't ask 2keevo support for this, ignore this email and nothing will change.</p>
+</div>",
+  "subject": "Confirm turning off two-step sign-in on 2keevo",
+  "text": "2keevo support asked to turn off two-step sign-in for your account.
+
+To turn it off, open the link below and confirm. You'll be signed out on every device. The link is valid for 24 hours (until 9 Dec 2026, 14:30 UTC).
+
+https://x/c?t=1&b=2
+
+If you didn't ask 2keevo support for this, ignore this email and nothing will change.",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > renewalReminder 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your yearly Premium plan on 2keevo renews on December 9, 2026, and the card on file will be charged for another year.</p>
+<p style="margin:0 0 16px;">Nothing to do if you'd like to keep it. To change or cancel it, open Billing before that date.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Manage billing</a></p>
+</div>",
+  "subject": "Your yearly Premium plan renews on December 9, 2026",
+  "text": "Your yearly Premium plan on 2keevo renews on December 9, 2026, and the card on file will be charged for another year.
+
+Nothing to do if you'd like to keep it. To change or cancel it, open Billing before that date.
+
+Manage billing: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > renewalReminderCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme's yearly Team plan on 2keevo renews on December 9, 2026, and the card on file will be charged for another year.</p>
+<p style="margin:0 0 16px;">Nothing to do if you'd like to keep it. To change or cancel it, open Billing before that date.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Manage billing</a></p>
+</div>",
+  "subject": "Acme's yearly Team plan renews on December 9, 2026",
+  "text": "Acme's yearly Team plan on 2keevo renews on December 9, 2026, and the card on file will be charged for another year.
+
+Nothing to do if you'd like to keep it. To change or cancel it, open Billing before that date.
+
+Manage billing: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > securityNotice 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your master password was changed. Other devices were signed out.</p>
+<p style="margin:0 0 16px;">If this wasn't you, review your security settings right away.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/security" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Security settings</a></p>
+</div>",
+  "subject": "A security change on your 2keevo account",
+  "text": "Your master password was changed. Other devices were signed out.
+
+If this wasn't you, contact us and review your security settings:
+
+https://app.2keevo.com/settings/security",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > subscriptionStarted 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Thank you for subscribing. As you asked at checkout, your Premium plan started immediately.</p>
+<p style="margin:0 0 16px;">You can still withdraw within 14 days of your first payment and get a full refund. To do so, reply to this email, for example with the withdrawal form in our Subscription policy: https://2keevo.com/subscription-policy#withdrawal-form</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Manage billing</a></p>
+</div>",
+  "subject": "Your Premium plan on 2keevo has started",
+  "text": "Thank you for subscribing. As you asked at checkout, your Premium plan started immediately.
+
+You can still withdraw within 14 days of your first payment and get a full refund. To do so, reply to this email, for example with the withdrawal form in our Subscription policy: https://2keevo.com/subscription-policy#withdrawal-form
+
+Manage billing: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > subscriptionStartedCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Thank you for subscribing. As you asked at checkout, Acme's Team plan started immediately.</p>
+<p style="margin:0 0 16px;">You can still withdraw within 14 days of your first payment and get a full refund. To do so, reply to this email, for example with the withdrawal form in our Subscription policy: https://2keevo.com/subscription-policy#withdrawal-form</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Manage billing</a></p>
+</div>",
+  "subject": "Acme's Team plan on 2keevo has started",
+  "text": "Thank you for subscribing. As you asked at checkout, Acme's Team plan started immediately.
+
+You can still withdraw within 14 days of your first payment and get a full refund. To do so, reply to this email, for example with the withdrawal form in our Subscription policy: https://2keevo.com/subscription-policy#withdrawal-form
+
+Manage billing: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > trialEnded 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your Premium trial on 2keevo has ended, and the account is on the Free plan now.</p>
+<p style="margin:0 0 16px;">Nothing was deleted. Collections and shares over the Free limits keep working; you just can't add new ones.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">See plans</a></p>
+</div>",
+  "subject": "Your Premium trial has ended",
+  "text": "Your Premium trial on 2keevo has ended, and the account is on the Free plan now.
+
+Nothing was deleted. Collections and shares over the Free limits keep working; you just can't add new ones.
+
+Subscribe any time: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > trialEndedCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme's Team trial on 2keevo has ended, and the account is on the Free plan now.</p>
+<p style="margin:0 0 16px;">Nothing was deleted. Collections and shares over the Free limits keep working; you just can't add new ones.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">See plans</a></p>
+</div>",
+  "subject": "Acme's Team trial has ended",
+  "text": "Acme's Team trial on 2keevo has ended, and the account is on the Free plan now.
+
+Nothing was deleted. Collections and shares over the Free limits keep working; you just can't add new ones.
+
+Subscribe any time: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > trialEnding 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Your Premium trial on 2keevo ends on <strong>December 9</strong>.</p>
+<p style="margin:0 0 16px;">Nothing will be charged. If you don't subscribe, the account moves to the Free plan and every item stays where it is.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Keep Premium</a></p>
+</div>",
+  "subject": "Your Premium trial ends on December 9",
+  "text": "Your Premium trial on 2keevo ends on December 9.
+
+Nothing will be charged. If you don't subscribe, the account moves to the Free plan and every item stays where it is.
+
+Keep Premium: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > trialEndingCompany 1`] = `
+{
+  "from": "2keevo <support@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Acme's Team trial on 2keevo ends on <strong>December 9</strong>.</p>
+<p style="margin:0 0 16px;">Nothing will be charged. If you don't subscribe, the account moves to the Free plan and every item stays where it is.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/billing" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Keep Team</a></p>
+</div>",
+  "subject": "Acme's Team trial ends on December 9",
+  "text": "Acme's Team trial on 2keevo ends on December 9.
+
+Nothing will be charged. If you don't subscribe, the account moves to the Free plan and every item stays where it is.
+
+Keep Team: https://app.2keevo.com/settings/billing",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > twoFactorOff 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Two-factor authentication was <strong>turned off</strong> for your 2keevo account.</p>
+<p style="margin:0 0 16px;">If this was not you, reset your password right away and review your security settings.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/security" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Security settings</a></p>
+</div>",
+  "subject": "Two-factor authentication was turned off on 2keevo",
+  "text": "Two-factor authentication was turned off for your 2keevo account.
+
+If this was not you, reset your password right away and review your security settings:
+
+https://app.2keevo.com/settings/security",
+  "to": "sam@acme.com",
+}
+`;
+
+exports[`English emails stay exactly as they are > twoFactorOn 1`] = `
+{
+  "from": "2keevo Security <security@2keevo.com>",
+  "html": "<div style="font-family:Segoe UI,sans-serif;color:#1f2937;line-height:1.5;">
+<p style="margin:0 0 16px;">Two-factor authentication was <strong>turned on</strong> for your 2keevo account.</p>
+<p style="margin:0 0 16px;">If this was not you, reset your password right away and review your security settings.</p>
+<p style="margin:0;"><a href="https://app.2keevo.com/settings/security" style="display:inline-block;background:#6d5efc;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;">Security settings</a></p>
+</div>",
+  "subject": "Two-factor authentication was turned on on 2keevo",
+  "text": "Two-factor authentication was turned on for your 2keevo account.
+
+If this was not you, reset your password right away and review your security settings:
+
+https://app.2keevo.com/settings/security",
+  "to": "sam@acme.com",
+}
+`;

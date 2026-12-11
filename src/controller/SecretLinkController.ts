@@ -6,7 +6,7 @@ type AuthedRequest = Request & { user?: { id: number } };
 
 const fail = (error: unknown, res: Response, next: NextFunction) => {
   if (error instanceof SecretLinkError) {
-    res.status(error.status).send({ message: error.message });
+    res.status(error.status).send({ message: error.message, ...error.body });
     return;
   }
   next(error);

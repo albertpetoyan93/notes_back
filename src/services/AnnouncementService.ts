@@ -4,6 +4,7 @@ import { QueryTypes } from "sequelize";
 import EnvVars from "../common/EnvVars";
 import sequelize from "../configs/DB/sequelize";
 import EmailService from "./EmailService";
+import { localeForUser } from "../util/locale";
 
 /**
  * Product announcements to existing users, sent in small daily batches.
@@ -51,8 +52,8 @@ class AnnouncementService {
   /** Daily job: the next batch of the active campaign. */
   async run(campaign = activeCampaign(), limit = DAILY_LIMIT): Promise<{ campaign: string | null; sent: number; more: boolean }> {
     if (!campaign || !EmailService.isConfigured()) return { campaign, sent: 0, more: false };
-    const users = await sequelize.query<{ id: number; email: string }>(
-      `SELECT u."id", u."email" FROM "users" u
+    const users = await sequelize.query<{ id: number; email: string; locale: string | null }>(
+      `SELECT u."id", u."email", u."locale" FROM "users" u
        WHERE u."emailVerifiedAt" IS NOT NULL AND u."productNews" = TRUE
          AND NOT EXISTS (SELECT 1 FROM "announcement_sends" s WHERE s."campaign" = :campaign AND s."userId" = u."id")
        ORDER BY u."id" ASC
@@ -63,7 +64,12 @@ class AnnouncementService {
     let sent = 0;
     for (const user of batch) {
       try {
-        await EmailService.sendAnnouncement({ campaign, to: user.email, unsubscribeUrl: newsUnsubscribeUrl(user.id) });
+        await EmailService.sendAnnouncement({
+          campaign,
+          to: user.email,
+          unsubscribeUrl: newsUnsubscribeUrl(user.id),
+          locale: localeForUser(user),
+        });
       } catch (error) {
         // Probably the daily sending limit: stop here so account emails keep working.
         logger.err(`announcement ${campaign} stopped after ${sent}: ${error}`);

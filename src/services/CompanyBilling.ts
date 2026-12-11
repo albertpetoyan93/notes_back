@@ -9,14 +9,15 @@ import User from "../models/User";
 import BillingService from "./BillingService";
 import EmailService from "./EmailService";
 import EntitlementService from "./EntitlementService";
+import { localeForUser } from "../util/locale";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Who hears about a subscription: the person, or the company's owner. */
 export async function recipient(owner: { userId?: number | null; companyId?: number | null }) {
   if (owner.userId) {
-    const user = await User.findByPk(owner.userId, { attributes: ["email"] });
-    return user ? { email: user.email, companyName: null } : null;
+    const user = await User.findByPk(owner.userId, { attributes: ["email", "locale"] });
+    return user ? { email: user.email, companyName: null, locale: localeForUser(user) } : null;
   }
   if (!owner.companyId) return null;
   const company = await Company.findByPk(owner.companyId, { attributes: ["name"] });
@@ -24,8 +25,8 @@ export async function recipient(owner: { userId?: number | null; companyId?: num
     where: { companyId: owner.companyId, role: "owner", status: "active" },
     attributes: ["userId"],
   });
-  const user = member?.userId ? await User.findByPk(member.userId, { attributes: ["email"] }) : null;
-  return user ? { email: user.email, companyName: company?.name || null } : null;
+  const user = member?.userId ? await User.findByPk(member.userId, { attributes: ["email", "locale"] }) : null;
+  return user ? { email: user.email, companyName: company?.name || null, locale: localeForUser(user) } : null;
 }
 
 /** The daily jobs run for every company; `onlyIds` narrows one run (tests, one company). */
@@ -67,6 +68,7 @@ class CompanyBilling {
           to: to.email,
           companyName: company.name,
           endsAt: new Date(trial.trialEndsAt as Date),
+          locale: to.locale,
         }).catch(() => undefined);
       }
     }
@@ -79,7 +81,7 @@ class CompanyBilling {
     if (!company || company.status === "suspended") return false;
     await company.update({ status: "suspended", suspendedAt: now, removalWarnings: 0, markedForRemovalAt: null });
     const to = await recipient({ companyId });
-    if (to) await EmailService.sendCompanySuspended({ to: to.email, companyName: company.name }).catch(() => undefined);
+    if (to) await EmailService.sendCompanySuspended({ to: to.email, companyName: company.name, locale: to.locale }).catch(() => undefined);
     logger.info(`company ${companyId} suspended`);
     return true;
   }
@@ -130,6 +132,7 @@ class CompanyBilling {
             companyName: company.name,
             removalOn,
             final: due >= REMOVAL_WARNING_DAYS.length,
+            locale: to.locale,
           }).catch(() => undefined);
         }
         await company.update({ removalWarnings: due });

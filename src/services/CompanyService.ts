@@ -15,6 +15,7 @@ import EmailService from "./EmailService";
 import GroupService from "./GroupService";
 import OffboardingService from "./OffboardingService";
 import StripeService from "./StripeService";
+import { localeForEmail, localeForUserId } from "../util/locale";
 
 const INVITE_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -281,6 +282,8 @@ class CompanyService {
         companyId,
         companyName,
         token,
+        // Their own language if they have an account; the person inviting them otherwise.
+        locale: await localeForEmail(normalized, await localeForUserId(userId)),
       });
     } catch (error) {
       if (previous && existing) await existing.update(previous);

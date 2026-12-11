@@ -23,6 +23,7 @@ import EmailService from "./EmailService";
 import NotificationService from "./NotificationService";
 import SessionService from "./SessionService";
 import TwoFactorService from "./TwoFactorService";
+import { localeForEmail } from "../util/locale";
 
 /**
  * Account reset (ADR-001 "Forgotten master password", E2E_DESIGN section 6
@@ -291,7 +292,7 @@ class AccountResetService {
       const alert =
         "Someone used your account-reset link with a wrong 2FA code. The link no longer works. If this wasn't you, change your email password.";
       await NotificationService.create(user.id, alert).catch(() => undefined);
-      EmailService.sendSecurityNotice({ to: user.email, what: alert }).catch(() => undefined);
+      EmailService.sendSecurityNotice({ to: user.email, what: alert, locale: await localeForEmail(user.email) }).catch(() => undefined);
       throw new E2EError("That code isn't right. For your safety this link no longer works: ask for a new one.", 401);
     }
 
@@ -313,7 +314,7 @@ class AccountResetService {
     const notice =
       "Your 2keevo account was reset: new master password and recovery key, personal items deleted. Company vaults come back from your company's admins, and items shared with you come back once their owners share them again (we've asked them). Confirm your emergency contacts again. If this wasn't you, contact support now.";
     await NotificationService.create(user.id, notice).catch(() => undefined);
-    EmailService.sendSecurityNotice({ to: user.email, what: notice }).catch(() => undefined);
+    EmailService.sendSecurityNotice({ to: user.email, what: notice, locale: await localeForEmail(user.email) }).catch(() => undefined);
     for (const grantorId of new Set(toConfirmAgain)) {
       await NotificationService.create(
         grantorId,
@@ -338,14 +339,14 @@ class AccountResetService {
         where: { companyId: membership.companyId, status: "active", role: "owner" },
         attributes: ["userId"],
       });
-      const recovery = lostRecovery.some((row) => row.companyId === membership.companyId)
-        ? " They were the only one holding the vault recovery key: set up vault recovery again in the company settings."
-        : "";
+      const lostTheKey = lostRecovery.some((row) => row.companyId === membership.companyId);
       for (const owner of owners) {
         if (!owner.userId || owner.userId === user.id) continue;
         await NotificationService.create(
           owner.userId,
-          `${user.email} reset their account. Their access to company vaults comes back from owners' and admins' 2keevo.${recovery}`
+          lostTheKey
+            ? `${user.email} reset their account. Their access to company vaults comes back from owners' and admins' 2keevo. They were the only one holding the vault recovery key: set up vault recovery again in the company settings.`
+            : `${user.email} reset their account. Their access to company vaults comes back from owners' and admins' 2keevo.`
         ).catch(() => undefined);
       }
     }

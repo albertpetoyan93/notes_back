@@ -77,6 +77,23 @@ describe("BreachDigestService.run", () => {
     expect(updates.map(([, opts]) => opts.replacements.id).sort()).toEqual([1, 2]);
   });
 
+  it("writes each person in their own language, English when they chose none", async () => {
+    query.mockResolvedValueOnce([
+      { id: 1, email: "a@example.test", locale: "fr", breachDigestAt: null },
+      { id: 2, email: "b@example.test", locale: null, breachDigestAt: null },
+      { id: 3, email: "c@example.test", locale: "en", breachDigestAt: null },
+    ]);
+    query.mockResolvedValue([]);
+    list.mockResolvedValue([b("Big", "2026-11-26T00:00:00Z")]);
+    send.mockResolvedValue(true);
+    await BreachDigestService.run(NOW);
+    expect(send.mock.calls.map(([input]) => [input.to, input.locale])).toEqual([
+      ["a@example.test", "fr"],
+      ["b@example.test", "en"],
+      ["c@example.test", "en"],
+    ]);
+  });
+
   it("stops at the first failed send so account emails keep their quota", async () => {
     query.mockResolvedValueOnce([
       { id: 1, email: "a@example.test", breachDigestAt: null },

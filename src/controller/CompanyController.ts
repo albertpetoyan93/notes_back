@@ -53,7 +53,7 @@ export default class CompanyController {
       if (isNaN(companyId)) return res.status(400).json({ message: "Invalid company" });
       res.json(await CompanyPolicyService.get(companyId, req.user?.id));
     } catch (error: any) {
-      if (error instanceof PolicyError) return res.status(error.status).json({ message: error.message });
+      if (error instanceof PolicyError) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       console.error("Error loading policies:", error);
       res.status(500).json({ message: "Error loading policies" });
     }
@@ -78,7 +78,7 @@ export default class CompanyController {
       }
       res.json(await CompanyPolicyService.get(companyId, req.user?.id));
     } catch (error: any) {
-      if (error instanceof PolicyError) return res.status(error.status).json({ message: error.message });
+      if (error instanceof PolicyError) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
       console.error("Error saving policies:", error);
       res.status(500).json({ message: "Error saving policies" });
     }
@@ -438,7 +438,7 @@ export default class CompanyController {
         }
         res.json(await run(req));
       } catch (error: any) {
-        if (error?.status) return res.status(error.status).json({ message: error.message });
+        if (error?.status) return res.status(error.status).json({ message: error.message, ...(error.code ? { code: error.code } : {}) });
         console.error(`${fallback}:`, error);
         res.status(500).json({ message: fallback });
       }

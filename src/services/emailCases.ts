@@ -1,0 +1,60 @@
+import EmailService from "@src/services/EmailService";
+import type { Locale } from "@src/util/locale";
+
+const to = "sam@acme.com";
+const at = new Date("2026-12-09T14:30:00Z");
+const breaches = [
+  { title: "Acme", domain: "acme.com", breachDate: "2026-11-30", pwnCount: 1234567, dataClasses: ["Passwords", "Emails"] },
+  { title: "Beta", domain: "beta.io", breachDate: null, pwnCount: 80, dataClasses: ["Emails"] },
+];
+
+/** Every customer email with fixed inputs. `locale` is passed to each (none means English). */
+export const emailCases = (locale?: Locale): Record<string, () => Promise<unknown>> => ({
+  companyInvite: () => EmailService.sendCompanyInvite({ locale, to, companyId: 7, companyName: "Acme & Co", token: "tok en" }),
+  companyInviteNoName: () => EmailService.sendCompanyInvite({ locale, to, companyId: 7, companyName: "", token: "t" }),
+  noteShare: () => EmailService.sendNoteShare({ locale, to, noteTitle: "Wi-Fi <home>", companyId: 3 }),
+  noteShareUntitled: () => EmailService.sendNoteShare({ locale, to, noteTitle: "" }),
+  emailConfirmation: () => EmailService.sendEmailConfirmation({ locale, to, token: "a b" }),
+  accountResetLink: () => EmailService.sendAccountResetLink({ locale, to, token: "a b" }),
+  masterPasswordHelp: () => EmailService.sendMasterPasswordHelp({ locale, to }),
+  newSignIn: () => EmailService.sendNewSignIn({ locale, to, device: "Chrome on <Mac>", how: "with a passkey", ip: "1.2.3.4", time: at }),
+  newSignInNoIp: () => EmailService.sendNewSignIn({ locale, to, device: "Firefox", how: "with your password", ip: null, time: at }),
+  securityNotice: () => EmailService.sendSecurityNotice({ locale, to, what: "Your master password was changed. Other devices were signed out." }),
+  breachDigestOne: () => EmailService.sendBreachDigest({ locale, to, breaches: [breaches[0]], unsubscribeUrl: "https://x/u?t=1&a=2" }),
+  breachDigestMany: () => EmailService.sendBreachDigest({ locale, to, breaches, unsubscribeUrl: "https://x/u?t=1" }),
+  announcement: () => EmailService.sendAnnouncement({ locale, campaign: "breach-alerts", to, unsubscribeUrl: "https://x/u?t=1" }),
+  removeTwoFactor: () => EmailService.sendRemoveTwoFactorConfirm({ locale, to, link: "https://x/c?t=1&b=2", expiresAt: at }),
+  twoFactorOn: () => EmailService.sendTwoFactorChanged({ locale, to, enabled: true }),
+  twoFactorOff: () => EmailService.sendTwoFactorChanged({ locale, to, enabled: false }),
+  trialEnding: () => EmailService.sendTrialEnding({ locale, to, planName: "Premium", endsAt: at }),
+  trialEndingCompany: () => EmailService.sendTrialEnding({ locale, to, planName: "Team", endsAt: at, companyName: "Acme" }),
+  trialEnded: () => EmailService.sendTrialEnded({ locale, to, planName: "Premium" }),
+  trialEndedCompany: () => EmailService.sendTrialEnded({ locale, to, planName: "Team", companyName: "Acme" }),
+  complimentaryGiven: () => EmailService.sendComplimentaryGiven({ locale, to, planName: "Premium", endsAt: at }),
+  complimentaryGivenCompany: () => EmailService.sendComplimentaryGiven({ locale, to, planName: "Team", endsAt: at, companyName: "Acme" }),
+  complimentaryEnding: () => EmailService.sendComplimentaryEnding({ locale, to, planName: "Premium", endsAt: at }),
+  complimentaryEndingCompany: () => EmailService.sendComplimentaryEnding({ locale, to, planName: "Team", endsAt: at, companyName: "Acme" }),
+  complimentaryEnded: () => EmailService.sendComplimentaryEnded({ locale, to, planName: "Premium" }),
+  familyInvite: () => EmailService.sendFamilyInvite({ locale, to, organizer: "Olga" }),
+  companyTrialStarted: () => EmailService.sendCompanyTrialStarted({ locale, to, companyName: "Acme", endsAt: at }),
+  paymentFailed: () => EmailService.sendPaymentFailed({ locale, to, planName: "Premium", graceEndsAt: at }),
+  paymentFailedCompany: () => EmailService.sendPaymentFailed({ locale, to, planName: "Team", companyName: "Acme", graceEndsAt: at }),
+  renewalReminder: () => EmailService.sendRenewalReminder({ locale, to, planName: "Premium", renewsAt: at }),
+  renewalReminderCompany: () => EmailService.sendRenewalReminder({ locale, to, planName: "Team", companyName: "Acme", renewsAt: at }),
+  subscriptionStarted: () => EmailService.sendSubscriptionStarted({ locale, to, planName: "Premium" }),
+  subscriptionStartedCompany: () => EmailService.sendSubscriptionStarted({ locale, to, planName: "Team", companyName: "Acme" }),
+  companySuspended: () => EmailService.sendCompanySuspended({ locale, to, companyName: "Acme" }),
+  removalWarning: () => EmailService.sendRemovalWarning({ locale, to, companyName: "Acme", removalOn: at, final: false }),
+  removalWarningFinal: () => EmailService.sendRemovalWarning({ locale, to, companyName: "Acme", removalOn: at, final: true }),
+  emergencyInvite: () => EmailService.sendEmergencyInvite({ locale, to, from: "Olga", waitDays: 7 }),
+  emergencyInviteOneDay: () => EmailService.sendEmergencyInvite({ locale, to, from: "Olga", waitDays: 1 }),
+  emergencyRequested: () => EmailService.sendEmergencyRequested({ locale, to, from: "Pavel", grantsAt: at, reminder: false }),
+  emergencyRequestedReminder: () => EmailService.sendEmergencyRequested({ locale, to, from: "Pavel", grantsAt: at, reminder: true }),
+  emergencyGranted: () => EmailService.sendEmergencyGranted({ locale, to, from: "Olga" }),
+  emergencyGrantedOwner: () => EmailService.sendEmergencyGrantedOwner({ locale, to, contact: "Pavel" }),
+  emergencyRefused: () => EmailService.sendEmergencyRefused({ locale, to, from: "Olga", ended: false }),
+  emergencyEnded: () => EmailService.sendEmergencyRefused({ locale, to, from: "Olga", ended: true }),
+  discountRequested: () => EmailService.sendDiscountRequested({ to, companyName: "Acme", organization: "Acme Foundation", kind: "nonprofit" }),
+  discountApproved: () => EmailService.sendDiscountDecision({ locale, to, companyName: "Acme", approved: true, percent: 40 }),
+  discountDeclined: () => EmailService.sendDiscountDecision({ locale, to, companyName: "Acme", approved: false, percent: 0 }),
+});

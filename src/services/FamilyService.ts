@@ -8,10 +8,13 @@ import User from "../models/User";
 import CollectionService from "./CollectionService";
 import EmailService from "./EmailService";
 import EntitlementService from "./EntitlementService";
+import { localeForEmail, localeForUserId } from "../util/locale";
 
 const INVITE_MS = 14 * 24 * 60 * 60 * 1000;
 
 export class FamilyError extends Error {
+  /** A fixed word for the app to react to; never translated. */
+  declare code?: string;
   constructor(message: string, public status = 400) {
     super(message);
   }
@@ -130,7 +133,12 @@ class FamilyService {
 
     let emailSent = false;
     try {
-      emailSent = await EmailService.sendFamilyInvite({ to: normalized, organizer: displayName(owner) });
+      emailSent = await EmailService.sendFamilyInvite({
+        to: normalized,
+        organizer: displayName(owner),
+        // Their own language if they have an account; the organizer's otherwise.
+        locale: await localeForEmail(normalized, await localeForUserId(ownerId)),
+      });
     } catch {
       // The invite still shows in their Billing page once they sign in.
     }

@@ -14,6 +14,7 @@ import { SessionKind } from "../models/UserSession";
 import SessionService, { SessionMeta } from "./SessionService";
 import E2EAccountService from "./E2EAccountService";
 import { userByEmail } from "../util/userByEmail";
+import { asLocale, localeForUser } from "../util/locale";
 
 const RESET_MESSAGE =
   "If an account exists for that email, we sent a reset link.";
@@ -27,6 +28,8 @@ interface RegisterData {
   fullName?: string;
   /** End-to-end keys made in the browser (E2EAccountService.checkedBundle). */
   e2e?: Record<string, unknown>;
+  /** The language the sign-up screen was in. */
+  locale?: unknown;
 }
 
 interface LoginData {
@@ -67,6 +70,7 @@ class AuthService {
       email,
       password: data.password,
       fullName: data.fullName,
+      locale: asLocale(data.locale),
       ...(data.e2e ? { ...data.e2e, e2eEnabled: true, e2eSince: new Date() } : {}),
     });
 
@@ -149,7 +153,7 @@ class AuthService {
     } catch {
       // Falls through to the error below.
     }
-    throw new Error("Sign-in expired. Enter your password again.");
+    throw Object.assign(new Error("Sign-in expired. Enter your password again."), { code: "challenge_expired" });
   }
 
   static async requestPasswordReset(email: string) {
@@ -174,7 +178,7 @@ class AuthService {
     // resets the account (AccountResetService: personal items are lost).
     await user.update({ passwordResetTokenHash, passwordResetExpires });
     try {
-      if (EmailService.isConfigured()) await EmailService.sendAccountResetLink({ to: user.email, token });
+      if (EmailService.isConfigured()) await EmailService.sendAccountResetLink({ to: user.email, token, locale: localeForUser(user) });
       else this.logLinkOutsideProduction(user, "Account reset", `/auth/reset-account?token=${token}`);
     } catch (error) {
       logger.err(error, true);

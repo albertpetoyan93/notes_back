@@ -251,6 +251,7 @@ describe("confirm", () => {
     expect(m.email.sendSecurityNotice).toHaveBeenCalledWith({
       to: "user@example.test",
       what: "2keevo support turned off two-step sign-in after you confirmed.",
+      locale: "en",
     });
   });
 
@@ -318,7 +319,7 @@ describe("POST /api/auth/support-requests/confirm", () => {
     const next = vi.fn();
     await SupportRequestController.confirm({ body } as Request, res, next);
     expect(res.status).toHaveBeenCalledWith(410);
-    expect(res.send).toHaveBeenCalledWith({ message: GONE });
+    expect(res.send).toHaveBeenCalledWith({ message: GONE, code: "link_gone" });
     expect(next).not.toHaveBeenCalled();
     expect(m.requests.findOne).not.toHaveBeenCalled();
   });
