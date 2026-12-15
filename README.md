@@ -62,8 +62,7 @@ browser extension send `Accept-Language`; accounts also keep a saved language
   than notices, category ids, CSV headers and export formats, anything under
   `src/crypto/`. The admin app stays English (so does the "discount requested" email to
   staff). Customer text never goes to an outside translation service.
-- **The switch**: French is on in development and tests; in production only with
-  `FRENCH_ENABLED=true`. Otherwise every answer, email, notice and page is English.
+- **Always on**: French is offered everywhere, production included; there is no switch.
 - **Review sheet** for a native speaker: `npm run french:review` writes
   `docs/plans/french-review-server.md`. The glossary is `src/i18n/GLOSSARY.md`.
 - **A new language**: add it to `Locale` and `asLocale` in `src/util/locale.ts`, then add

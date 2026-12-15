@@ -4,25 +4,11 @@ vi.mock("./userByEmail", () => ({ userByEmail: vi.fn() }));
 vi.mock("../models/User", () => ({ default: { findByPk: vi.fn() } }));
 
 import User from "../models/User";
-import { frenchEnabled, localeForEmail, localeForUser, localeForUserId, localeFromHeader } from "./locale";
+import { localeForEmail, localeForUser, localeForUserId, localeFromHeader } from "./locale";
 import { userByEmail } from "./userByEmail";
 
-const on = { NODE_ENV: "development" };
-const prodOff = { NODE_ENV: "production" };
-const prodOn = { NODE_ENV: "production", FRENCH_ENABLED: "true" };
-
-describe("frenchEnabled", () => {
-  it("is on outside production and in production only with the variable", () => {
-    expect(frenchEnabled(on)).toBe(true);
-    expect(frenchEnabled({})).toBe(true);
-    expect(frenchEnabled(prodOff)).toBe(false);
-    expect(frenchEnabled({ NODE_ENV: "production", FRENCH_ENABLED: "false" })).toBe(false);
-    expect(frenchEnabled(prodOn)).toBe(true);
-  });
-});
-
 describe("localeFromHeader", () => {
-  const h = (value: string | undefined, env = on) => localeFromHeader(value, env);
+  const h = (value: string | undefined) => localeFromHeader(value);
   it("picks the best supported language", () => {
     expect(h("fr")).toBe("fr");
     expect(h("fr-CA")).toBe("fr");
@@ -43,18 +29,13 @@ describe("localeFromHeader", () => {
     expect(h(undefined)).toBe("en");
     expect(h(";;;")).toBe("en");
   });
-  it("is English while French is off", () => {
-    expect(h("fr", prodOff)).toBe("en");
-    expect(h("fr", prodOn)).toBe("fr");
-  });
 });
 
 describe("localeForUser", () => {
   it("uses the saved language when valid", () => {
-    expect(localeForUser({ locale: "fr" }, on)).toBe("fr");
-    expect(localeForUser({ locale: "en" }, on)).toBe("en");
-    for (const user of [{ locale: "de" }, { locale: null }, {}, null, undefined]) expect(localeForUser(user, on)).toBe("en");
-    expect(localeForUser({ locale: "fr" }, prodOff)).toBe("en");
+    expect(localeForUser({ locale: "fr" })).toBe("fr");
+    expect(localeForUser({ locale: "en" })).toBe("en");
+    for (const user of [{ locale: "de" }, { locale: null }, {}, null, undefined]) expect(localeForUser(user)).toBe("en");
   });
 });
 
@@ -62,21 +43,18 @@ describe("localeForEmail", () => {
   beforeEach(() => vi.mocked(userByEmail).mockReset());
   it("uses the account's language; with no account, the fallback; else English", async () => {
     vi.mocked(userByEmail).mockResolvedValueOnce({ locale: "fr" } as never);
-    expect(await localeForEmail("a@x.com", "en", on)).toBe("fr");
+    expect(await localeForEmail("a@x.com", "en")).toBe("fr");
     // An account that never chose a language keeps English: the fallback is for addresses with no account.
     vi.mocked(userByEmail).mockResolvedValueOnce({ locale: null } as never);
-    expect(await localeForEmail("a@x.com", "fr", on)).toBe("en");
+    expect(await localeForEmail("a@x.com", "fr")).toBe("en");
     vi.mocked(userByEmail).mockResolvedValueOnce(null as never);
-    expect(await localeForEmail("new@x.com", "fr", on)).toBe("fr");
+    expect(await localeForEmail("new@x.com", "fr")).toBe("fr");
     vi.mocked(userByEmail).mockResolvedValueOnce(null as never);
-    expect(await localeForEmail("new@x.com", undefined, on)).toBe("en");
+    expect(await localeForEmail("new@x.com", undefined)).toBe("en");
   });
-  it("is English when French is off, and when the lookup fails", async () => {
-    vi.mocked(userByEmail).mockResolvedValue({ locale: "fr" } as never);
-    expect(await localeForEmail("a@x.com", "fr", prodOff)).toBe("en");
-    expect(userByEmail).not.toHaveBeenCalled();
+  it("is English when the lookup fails", async () => {
     vi.mocked(userByEmail).mockRejectedValueOnce(new Error("db down"));
-    expect(await localeForEmail("a@x.com", "fr", on)).toBe("en");
+    expect(await localeForEmail("a@x.com", "fr")).toBe("en");
   });
 });
 
@@ -84,14 +62,10 @@ describe("localeForUserId", () => {
   beforeEach(() => vi.mocked(User.findByPk).mockReset());
   it("uses the person's language, English when there is none or the lookup fails", async () => {
     vi.mocked(User.findByPk).mockResolvedValueOnce({ locale: "fr" } as never);
-    expect(await localeForUserId(7, on)).toBe("fr");
+    expect(await localeForUserId(7)).toBe("fr");
     vi.mocked(User.findByPk).mockResolvedValueOnce(null as never);
-    expect(await localeForUserId(7, on)).toBe("en");
+    expect(await localeForUserId(7)).toBe("en");
     vi.mocked(User.findByPk).mockRejectedValueOnce(new Error("db down"));
-    expect(await localeForUserId(7, on)).toBe("en");
-  });
-  it("is English when French is off, without looking anyone up", async () => {
-    expect(await localeForUserId(7, prodOff)).toBe("en");
-    expect(User.findByPk).not.toHaveBeenCalled();
+    expect(await localeForUserId(7)).toBe("en");
   });
 });

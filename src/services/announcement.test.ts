@@ -111,11 +111,4 @@ describe("the product-news page speaks the reader's language", () => {
     expect(res.text).toContain("Ce lien ne fonctionne pas.");
     expect(query).not.toHaveBeenCalled();
   });
-  it("stays English while French is off", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.mocked(User.findByPk).mockResolvedValue({ locale: "fr" } as never);
-    const res = await request(app()).get(link).set("Accept-Language", "fr").expect(200);
-    vi.unstubAllEnvs();
-    expect(res.text).toContain('<html lang="en">');
-  });
 });

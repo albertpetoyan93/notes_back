@@ -80,14 +80,6 @@ describe("the unsubscribe page speaks the reader's language", () => {
     expect(res.text).toContain("Ce lien ne fonctionne pas.");
     expect(User.findByPk).not.toHaveBeenCalled();
   });
-  it("stays English while French is off", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    saved("fr");
-    const res = await request(app()).get(link()).set("Accept-Language", "fr").expect(200);
-    vi.unstubAllEnvs();
-    expect(res.text).toContain('<html lang="en">');
-    expect(res.text).toContain("won't get breach emails");
-  });
   it("still turns the emails off when the language lookup fails", async () => {
     vi.mocked(User.findByPk).mockRejectedValue(new Error("db down"));
     await request(app()).get(link()).expect(200);

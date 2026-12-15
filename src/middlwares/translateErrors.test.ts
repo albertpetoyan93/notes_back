@@ -32,17 +32,11 @@ describe("translateErrors", () => {
   });
 });
 
-describe("French switched off (production without FRENCH_ENABLED=true)", () => {
+describe("in production", () => {
   const known = Object.keys(FR_ERRORS).find((key) => !key.includes("{{"))!;
   afterEach(() => vi.unstubAllEnvs());
-  it("stays English whatever the browser asks for", () => {
+  it("translates for a French browser", () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("FRENCH_ENABLED", "");
-    for (const header of ["fr", "fr-CA,fr;q=0.9", "fr,en;q=0.1"]) expect(run(header, 400, { message: known }).message).toBe(known);
-  });
-  it("turns on with FRENCH_ENABLED=true", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("FRENCH_ENABLED", "true");
     expect(run("fr", 400, { message: known }).message).toBe(FR_ERRORS[known]);
   });
 });

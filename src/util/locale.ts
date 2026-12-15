@@ -5,15 +5,9 @@ export type Locale = "en" | "fr";
 /** Exactly "en" or "fr", else null. */
 export const asLocale = (value: unknown): Locale | null => (value === "en" || value === "fr" ? value : null);
 
-type Env = { NODE_ENV?: string; FRENCH_ENABLED?: string };
-
-/** French is on in development and tests; in production only with FRENCH_ENABLED=true. */
-export const frenchEnabled = (env: Env = process.env as Env): boolean =>
-  env.NODE_ENV !== "production" || env.FRENCH_ENABLED === "true";
-
 /** The best supported language of an Accept-Language header, by weight; English for anything else. */
-export const localeFromHeader = (header: string | undefined, env: Env = process.env as Env): Locale => {
-  if (!frenchEnabled(env) || typeof header !== "string") return "en";
+export const localeFromHeader = (header: string | undefined): Locale => {
+  if (typeof header !== "string") return "en";
   let best: Locale = "en";
   let bestWeight = 0;
   for (const part of header.slice(0, 500).split(",")) {
@@ -40,13 +34,11 @@ export const localeFromHeader = (header: string | undefined, env: Env = process.
 export const requestLocale = (req: { get(name: string): string | undefined }): Locale =>
   localeFromHeader(req.get("accept-language"));
 
-/** A user's saved language, English when none or while French is off. */
-export const localeForUser = (user: { locale?: string | null } | null | undefined, env: Env = process.env as Env): Locale =>
-  frenchEnabled(env) ? (asLocale(user?.locale) ?? "en") : "en";
+/** A user's saved language, English when none. */
+export const localeForUser = (user: { locale?: string | null } | null | undefined): Locale => asLocale(user?.locale) ?? "en";
 
 /** The language of whoever has this email address; `fallback` (say, the inviter's language) when there is no account. */
-export const localeForEmail = async (email: string, fallback?: Locale, env: Env = process.env as Env): Promise<Locale> => {
-  if (!frenchEnabled(env)) return "en";
+export const localeForEmail = async (email: string, fallback?: Locale): Promise<Locale> => {
   try {
     // Loaded when needed: the pure helpers above must work where the database is not set up.
     const { userByEmail } = await import("./userByEmail");
@@ -59,11 +51,10 @@ export const localeForEmail = async (email: string, fallback?: Locale, env: Env 
 };
 
 /** The language of the person with this id (the one who invites, for example); English when unknown. */
-export const localeForUserId = async (id: number, env: Env = process.env as Env): Promise<Locale> => {
-  if (!frenchEnabled(env)) return "en";
+export const localeForUserId = async (id: number): Promise<Locale> => {
   try {
     const { default: User } = await import("../models/User");
-    return localeForUser(await User.findByPk(id, { attributes: ["locale"] }), env);
+    return localeForUser(await User.findByPk(id, { attributes: ["locale"] }));
   } catch {
     return "en";
   }
@@ -73,8 +64,7 @@ export const localeForUserId = async (id: number, env: Env = process.env as Env)
  * The language of a page opened from an email link: the saved language of the person the (valid) link
  * is for, else the browser's. `userId` is null when the link isn't valid: then only the browser counts.
  */
-export const localeForPage = async (userId: number | null, acceptLanguage: string | undefined, env: Env = process.env as Env): Promise<Locale> => {
-  if (!frenchEnabled(env)) return "en";
+export const localeForPage = async (userId: number | null, acceptLanguage: string | undefined): Promise<Locale> => {
   if (userId !== null) {
     try {
       const { default: User } = await import("../models/User");
@@ -84,5 +74,5 @@ export const localeForPage = async (userId: number | null, acceptLanguage: strin
       // The page still works; it falls back to the browser's language.
     }
   }
-  return localeFromHeader(acceptLanguage, env);
+  return localeFromHeader(acceptLanguage);
 };

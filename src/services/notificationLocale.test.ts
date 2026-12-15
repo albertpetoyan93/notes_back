@@ -28,10 +28,6 @@ describe("a notice is written in the language of the person who gets it", () => 
   it("English for English, for no choice, for a missing account and when the lookup fails", async () => {
     for (const who of ["en", null, "missing", "error"] as const) expect((await made(who, english)).message).toBe(english);
   });
-  it("English while French is off (production without the switch)", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    expect((await made("fr", english)).message).toBe(english);
-  });
   it("English for a sentence nobody translated, and the item stays unset", async () => {
     expect(await made("fr", "A brand new sentence")).toEqual({ userId: 5, message: "A brand new sentence", noteId: null });
   });
